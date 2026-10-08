@@ -6,9 +6,7 @@ export const CATEGORIES = {
   tops: { label: 'Tops', items: ['t-shirt', 'blouse', 'shirt', 'polo', 'tank-top', 'crop-top', 'sweater', 'hoodie', 'cardigan', 'turtleneck'] },
   bottoms: { label: 'Bottoms', items: ['jeans', 'chinos', 'trousers', 'shorts', 'skirt', 'leggings', 'joggers', 'cargo-pants'] },
   outerwear: { label: 'Outerwear', items: ['jacket', 'blazer', 'coat', 'parka', 'vest', 'windbreaker', 'denim-jacket', 'leather-jacket'] },
-  dresses: { label: 'Dresses', items: ['casual-dress', 'formal-dress', 'maxi-dress', 'mini-dress', 'sundress', 'wrap-dress'] },
-  shoes: { label: 'Shoes', items: ['sneakers', 'boots', 'loafers', 'heels', 'sandals', 'flats', 'oxfords', 'running-shoes'] },
-  accessories: { label: 'Accessories', items: ['watch', 'belt', 'scarf', 'hat', 'sunglasses', 'bag', 'necklace', 'bracelet', 'ring', 'earrings'] }
+  dresses: { label: 'Dresses', items: ['casual-dress', 'formal-dress', 'maxi-dress', 'mini-dress', 'sundress', 'wrap-dress'] }
 };
 
 export const STYLE_PERSONAS = [
@@ -99,14 +97,14 @@ export function getMaterialProperties(material) {
  * @returns {string[]} Array of category IDs.
  */
 export function getSuitableCategories(weatherTemp, occasion) {
-  const suitable = ['tops', 'bottoms', 'shoes'];
+  const suitable = ['tops', 'bottoms'];
   
   if (weatherTemp < 18) {
     suitable.push('outerwear');
   }
   
   if (occasion === 'formal-event' || occasion === 'date-night') {
-    suitable.push('dresses', 'accessories');
+    suitable.push('dresses');
   }
   
   if (occasion === 'gym' || occasion === 'beach') {

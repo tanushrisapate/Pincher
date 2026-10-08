@@ -1,0 +1,68 @@
+{
+  "accuracy": 81.5,
+  "macro_f1": 81.42,
+  "per_class": {
+    "bottoms": {
+      "true_positive": 229,
+      "false_positive": 33,
+      "false_negative": 21,
+      "precision": 87.4,
+      "recall": 91.6,
+      "f1_score": 89.45
+    },
+    "dresses": {
+      "true_positive": 205,
+      "false_positive": 52,
+      "false_negative": 45,
+      "precision": 79.77,
+      "recall": 82.0,
+      "f1_score": 80.87
+    },
+    "outerwear": {
+      "true_positive": 193,
+      "false_positive": 57,
+      "false_negative": 57,
+      "precision": 77.2,
+      "recall": 77.2,
+      "f1_score": 77.2
+    },
+    "tops": {
+      "true_positive": 188,
+      "false_positive": 43,
+      "false_negative": 62,
+      "precision": 81.39,
+      "recall": 75.2,
+      "f1_score": 78.17
+    }
+  },
+  "confusion_matrix": [
+    [
+      229,
+      8,
+      5,
+      8
+    ],
+    [
+      10,
+      205,
+      20,
+      15
+    ],
+    [
+      14,
+      23,
+      193,
+      20
+    ],
+    [
+      9,
+      21,
+      32,
+      188
+    ]
+  ],
+  "loss": 0.6245,
+  "checkpoint_epoch": 15,
+  "checkpoint_stage": "Stage 2 (Fine-Tuning)",
+  "validation_macro_f1_at_checkpoint": 78.47
+}

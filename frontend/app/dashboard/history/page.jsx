@@ -37,9 +37,9 @@ export default function HistoryPage() {
           <p className="text-[#57534E] max-w-md mx-auto mb-8">
             Your outfit history will appear here once you start building looks.
           </p>
-          <Link href="/dashboard/outfit-builder">
+          <Link href="/dashboard/recommendations">
             <button className="px-6 py-3 bg-[#B8860B] text-white rounded-xl font-medium hover:bg-[#8C6212] transition-colors shadow-[0_4px_15px_rgba(184,134,11,0.25)]">
-              Create Your First Outfit
+              Get an Outfit Recommendation
             </button>
           </Link>
         </motion.div>

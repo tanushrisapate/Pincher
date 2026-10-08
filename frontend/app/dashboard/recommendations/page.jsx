@@ -168,9 +168,8 @@ export default function RecommendationsPage() {
 
         let tops = items.filter((i) => i.category.toLowerCase() === "tops");
         let bottoms = items.filter((i) => i.category.toLowerCase() === "bottoms");
-        let shoes = items.filter((i) => i.category.toLowerCase() === "shoes");
         let outerwear = items.filter((i) => i.category.toLowerCase() === "outerwear");
-        let accessories = items.filter((i) => i.category.toLowerCase() === "accessories");
+        let dresses = items.filter((i) => i.category.toLowerCase() === "dresses");
 
         // Prefer non-avoid items if available
         if (tops.some((t) => !avoidList.includes((t.color_hex || "").toLowerCase()))) {
@@ -192,18 +191,16 @@ export default function RecommendationsPage() {
         tops.forEach((top, tIdx) => {
           bottoms.forEach((bottom, bIdx) => {
             if (generated.length < 4) {
-              const pairShoes = shoes[(tIdx + bIdx) % Math.max(1, shoes.length)] || null;
               const pairOuterwear = isColdClimate ? (outerwear[tIdx % Math.max(1, outerwear.length)] || null) : null;
-              const pairAcc = accessories[tIdx % Math.max(1, accessories.length)] || null;
+              const pairDress = dresses.length > 0 ? dresses[(tIdx + bIdx) % dresses.length] : null;
 
               generated.push({
                 id: `packet-gen-${tIdx}-${bIdx}`,
                 title: `${OCCASIONS.find((o) => o.id === selectedOccasion)?.label || "Daily"} Outfit`,
                 top,
                 bottom,
-                shoes: pairShoes,
                 outerwear: pairOuterwear,
-                accessories: pairAcc ? [pairAcc] : [],
+                dress: pairDress,
                 explanation: `Coordinated look attuned to ${Math.round(targetTemp)}°C ${cond}`,
               });
             }
@@ -270,8 +267,6 @@ export default function RecommendationsPage() {
           top_item_id: outfit.top?.id || null,
           bottom_item_id: outfit.bottom?.id || null,
           outerwear_item_id: outfit.outerwear?.id || null,
-          shoes_item_id: outfit.shoes?.id || null,
-          accessory_item_id: outfit.accessories?.[0]?.id || null,
           occasion: occasion,
           harmony_score: 92.0,
           explanation: outfit.explanation || "Saved from AI Stylist",
@@ -565,59 +560,31 @@ export default function RecommendationsPage() {
               </span>
             </div>
 
-            {/* 3. Shoes */}
+            {/* 3. Outerwear */}
             <div>
               <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
                 <img
-                  src={currentOutfit?.shoes?.image_url || "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400"}
-                  alt="Shoes"
+                  src={currentOutfit?.outerwear?.image_url || "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=400"}
+                  alt="Outerwear"
                   className="max-h-full max-w-full object-contain"
                 />
               </div>
               <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Shoes
+                Outerwear
               </span>
             </div>
 
-            {/* 4. Accessory (Watch) */}
+            {/* 4. Dress / Layer */}
             <div>
               <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
                 <img
-                  src={currentOutfit?.accessories?.[0]?.image_url || "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400"}
-                  alt="Accessory"
+                  src={currentOutfit?.dress?.image_url || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"}
+                  alt="Dress"
                   className="max-h-full max-w-full object-contain"
                 />
               </div>
               <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Accessory
-              </span>
-            </div>
-
-            {/* 5. Accessory (Sunglasses) */}
-            <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.accessories?.[1]?.image_url || "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400"}
-                  alt="Accessory"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Accessory
-              </span>
-            </div>
-
-            {/* 6. Accessory (Cap) */}
-            <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.outerwear?.image_url || "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400"}
-                  alt="Accessory"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Accessory
+                Dress
               </span>
             </div>
           </div>

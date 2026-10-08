@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 class WardrobeItemBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
-    category: str = Field(..., description="tops, bottoms, outerwear, dresses, shoes, accessories")
+    category: str = Field(..., description="tops, bottoms, outerwear, dresses")
     subcategory: Optional[str] = None
     color_hex: Optional[str] = "#B8860B"
     color_name: Optional[str] = "Gold"

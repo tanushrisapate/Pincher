@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/wardrobe", tags=["Wardrobe"])
 
 @router.get("", response_model=WardrobeListResponse)
 async def get_wardrobe_items(
-    category: Optional[str] = Query(None, description="Filter by category (tops, bottoms, outerwear, dresses, shoes, accessories)"),
+    category: Optional[str] = Query(None, description="Filter by category (tops, bottoms, outerwear, dresses)"),
     search: Optional[str] = Query(None, description="Search by item name or color"),
     current_user: dict = Depends(get_current_user)
 ):

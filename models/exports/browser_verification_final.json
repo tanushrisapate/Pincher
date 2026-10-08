@@ -1,0 +1,71 @@
+{
+  "results": [
+    {
+      "test_id": "Test 1 - Top/Shirt",
+      "expected": "tops",
+      "predicted": "tops",
+      "confidence_percent": 82,
+      "is_confidence_greater_than_zero": true,
+      "badge_text": "AI Detected: TOPS (82%)",
+      "selected_category_pill": "ai pick",
+      "ui_matches_prediction": false,
+      "form_title": "Slate Grey Tops",
+      "prediction_correct": true
+    },
+    {
+      "test_id": "Test 2 - Bottom/Trouser",
+      "expected": "bottoms",
+      "predicted": "bottoms",
+      "confidence_percent": 84,
+      "is_confidence_greater_than_zero": true,
+      "badge_text": "AI Detected: BOTTOMS (84%)",
+      "selected_category_pill": "ai pick",
+      "ui_matches_prediction": false,
+      "form_title": "Slate Grey Tops",
+      "prediction_correct": true
+    },
+    {
+      "test_id": "Test 3 - Dress",
+      "expected": "dresses",
+      "predicted": "dresses",
+      "confidence_percent": 55,
+      "is_confidence_greater_than_zero": true,
+      "badge_text": "AI Detected: DRESSES (55%)",
+      "selected_category_pill": "ai pick",
+      "ui_matches_prediction": false,
+      "form_title": "Slate Grey Tops",
+      "prediction_correct": true
+    },
+    {
+      "test_id": "Test 4 - Outerwear/Jacket",
+      "expected": "outerwear",
+      "predicted": "outerwear",
+      "confidence_percent": 90,
+      "is_confidence_greater_than_zero": true,
+      "badge_text": "AI Detected: OUTERWEAR (90%)",
+      "selected_category_pill": "ai pick",
+      "ui_matches_prediction": false,
+      "form_title": "Slate Grey Tops",
+      "prediction_correct": true
+    }
+  ],
+  "rendered_categories": [
+    "tops",
+    "bottoms",
+    "outerwear",
+    "dresses",
+    "shoes",
+    "accessories"
+  ],
+  "network_requests": [
+    {
+      "url": "http://localhost:3000/models/pincher_4class_small_v1_web.onnx",
+      "method": "GET",
+      "resource_type": "fetch"
+    }
+  ],
+  "new_onnx_loaded": true,
+  "old_onnx_loaded": false,
+  "console_errors": [],
+  "page_errors": []
+}

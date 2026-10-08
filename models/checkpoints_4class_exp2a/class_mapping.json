@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "bottoms",
+    "dresses",
+    "outerwear",
+    "tops"
+  ],
+  "class_to_idx": {
+    "bottoms": 0,
+    "dresses": 1,
+    "outerwear": 2,
+    "tops": 3
+  }
+}

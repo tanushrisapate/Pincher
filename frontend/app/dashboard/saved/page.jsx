@@ -182,11 +182,6 @@ export default function SavedPage() {
                       <img src={outfit.bottom.image_url} alt={outfit.bottom.name} className="w-full h-full object-cover" />
                     </div>
                   )}
-                  {outfit.shoes && (
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
-                      <img src={outfit.shoes.image_url} alt={outfit.shoes.name} className="w-full h-full object-cover" />
-                    </div>
-                  )}
                   {outfit.outerwear && (
                     <div className="w-full aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
                       <img src={outfit.outerwear.image_url} alt={outfit.outerwear.name} className="w-full h-full object-cover" />
@@ -225,7 +220,7 @@ export default function SavedPage() {
           </div>
           <h2 className="text-2xl font-serif font-bold mb-2">No Saved Looks Yet</h2>
           <p className="text-[#78716C] text-sm max-w-md mx-auto mb-6">
-            Generate outfit recommendations or assemble looks in the Studio and save your favorites here.
+            Generate outfit recommendations and save your favorite looks here.
           </p>
           <Link href="/dashboard/recommendations">
             <button className="px-6 py-3 bg-[#B8860B] hover:bg-[#8C6212] text-white rounded-xl font-bold text-xs shadow-md shadow-[#B8860B]/20">

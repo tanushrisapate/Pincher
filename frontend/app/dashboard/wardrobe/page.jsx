@@ -21,8 +21,6 @@ const CATEGORIES = [
   { id: "bottoms", label: "Bottoms" },
   { id: "outerwear", label: "Outerwear" },
   { id: "dresses", label: "Dresses" },
-  { id: "shoes", label: "Shoes" },
-  { id: "accessories", label: "Accessories" },
 ];
 
 export default function WardrobePage() {
@@ -161,7 +159,7 @@ export default function WardrobePage() {
             <p className="text-[#57534E] mb-6 max-w-sm text-xs sm:text-sm">
               {searchTerm || selectedCategory !== "all"
                 ? "No pieces match your search or category filter. Try selecting 'All Items'."
-                : "Your digital wardrobe is empty. Add your shirts, trousers, jackets, and shoes to start getting outfit recommendations!"}
+                : "Your digital wardrobe is empty. Add your shirts, trousers, jackets, and dresses to start getting outfit recommendations!"}
             </p>
 
             <Link

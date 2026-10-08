@@ -1,0 +1,702 @@
+[
+  {
+    "test_number": "TEST_001",
+    "test_index": 1,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_000239_item1.jpg",
+    "file_name": "df2_000239_item1.jpg"
+  },
+  {
+    "test_number": "TEST_002",
+    "test_index": 2,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_001126_item1.jpg",
+    "file_name": "df2_001126_item1.jpg"
+  },
+  {
+    "test_number": "TEST_003",
+    "test_index": 3,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_001162_item1.jpg",
+    "file_name": "df2_001162_item1.jpg"
+  },
+  {
+    "test_number": "TEST_004",
+    "test_index": 4,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_001170_item1.jpg",
+    "file_name": "df2_001170_item1.jpg"
+  },
+  {
+    "test_number": "TEST_005",
+    "test_index": 5,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_001814_item2.jpg",
+    "file_name": "df2_001814_item2.jpg"
+  },
+  {
+    "test_number": "TEST_006",
+    "test_index": 6,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_002635_item2.jpg",
+    "file_name": "df2_002635_item2.jpg"
+  },
+  {
+    "test_number": "TEST_007",
+    "test_index": 7,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_004127_item2.jpg",
+    "file_name": "df2_004127_item2.jpg"
+  },
+  {
+    "test_number": "TEST_008",
+    "test_index": 8,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_004795_item1.jpg",
+    "file_name": "df2_004795_item1.jpg"
+  },
+  {
+    "test_number": "TEST_009",
+    "test_index": 9,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_004838_item1.jpg",
+    "file_name": "df2_004838_item1.jpg"
+  },
+  {
+    "test_number": "TEST_010",
+    "test_index": 10,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_007668_item2.jpg",
+    "file_name": "df2_007668_item2.jpg"
+  },
+  {
+    "test_number": "TEST_011",
+    "test_index": 11,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_007957_item1.jpg",
+    "file_name": "df2_007957_item1.jpg"
+  },
+  {
+    "test_number": "TEST_012",
+    "test_index": 12,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_008928_item1.jpg",
+    "file_name": "df2_008928_item1.jpg"
+  },
+  {
+    "test_number": "TEST_013",
+    "test_index": 13,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_009342_item1.jpg",
+    "file_name": "df2_009342_item1.jpg"
+  },
+  {
+    "test_number": "TEST_014",
+    "test_index": 14,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_009518_item1.jpg",
+    "file_name": "df2_009518_item1.jpg"
+  },
+  {
+    "test_number": "TEST_015",
+    "test_index": 15,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_010129_item2.jpg",
+    "file_name": "df2_010129_item2.jpg"
+  },
+  {
+    "test_number": "TEST_016",
+    "test_index": 16,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_010210_item1.jpg",
+    "file_name": "df2_010210_item1.jpg"
+  },
+  {
+    "test_number": "TEST_017",
+    "test_index": 17,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_010563_item2.jpg",
+    "file_name": "df2_010563_item2.jpg"
+  },
+  {
+    "test_number": "TEST_018",
+    "test_index": 18,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_011420_item2.jpg",
+    "file_name": "df2_011420_item2.jpg"
+  },
+  {
+    "test_number": "TEST_019",
+    "test_index": 19,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_012057_item1.jpg",
+    "file_name": "df2_012057_item1.jpg"
+  },
+  {
+    "test_number": "TEST_020",
+    "test_index": 20,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_012134_item2.jpg",
+    "file_name": "df2_012134_item2.jpg"
+  },
+  {
+    "test_number": "TEST_021",
+    "test_index": 21,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_012278_item2.jpg",
+    "file_name": "df2_012278_item2.jpg"
+  },
+  {
+    "test_number": "TEST_022",
+    "test_index": 22,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_013181_item2.jpg",
+    "file_name": "df2_013181_item2.jpg"
+  },
+  {
+    "test_number": "TEST_023",
+    "test_index": 23,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_013892_item1.jpg",
+    "file_name": "df2_013892_item1.jpg"
+  },
+  {
+    "test_number": "TEST_024",
+    "test_index": 24,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_014268_item1.jpg",
+    "file_name": "df2_014268_item1.jpg"
+  },
+  {
+    "test_number": "TEST_025",
+    "test_index": 25,
+    "expected_category": "tops",
+    "image_path": "dataset/val/tops/df2_014288_item1.jpg",
+    "file_name": "df2_014288_item1.jpg"
+  },
+  {
+    "test_number": "TEST_026",
+    "test_index": 26,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_001165_item4.jpg",
+    "file_name": "df2_001165_item4.jpg"
+  },
+  {
+    "test_number": "TEST_027",
+    "test_index": 27,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_003086_item1.jpg",
+    "file_name": "df2_003086_item1.jpg"
+  },
+  {
+    "test_number": "TEST_028",
+    "test_index": 28,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_003419_item2.jpg",
+    "file_name": "df2_003419_item2.jpg"
+  },
+  {
+    "test_number": "TEST_029",
+    "test_index": 29,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_004117_item1.jpg",
+    "file_name": "df2_004117_item1.jpg"
+  },
+  {
+    "test_number": "TEST_030",
+    "test_index": 30,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_004833_item2.jpg",
+    "file_name": "df2_004833_item2.jpg"
+  },
+  {
+    "test_number": "TEST_031",
+    "test_index": 31,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_004864_item2.jpg",
+    "file_name": "df2_004864_item2.jpg"
+  },
+  {
+    "test_number": "TEST_032",
+    "test_index": 32,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_005309_item3.jpg",
+    "file_name": "df2_005309_item3.jpg"
+  },
+  {
+    "test_number": "TEST_033",
+    "test_index": 33,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_005354_item2.jpg",
+    "file_name": "df2_005354_item2.jpg"
+  },
+  {
+    "test_number": "TEST_034",
+    "test_index": 34,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_005692_item2.jpg",
+    "file_name": "df2_005692_item2.jpg"
+  },
+  {
+    "test_number": "TEST_035",
+    "test_index": 35,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_006874_item2.jpg",
+    "file_name": "df2_006874_item2.jpg"
+  },
+  {
+    "test_number": "TEST_036",
+    "test_index": 36,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_007551_item2.jpg",
+    "file_name": "df2_007551_item2.jpg"
+  },
+  {
+    "test_number": "TEST_037",
+    "test_index": 37,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_007839_item1.jpg",
+    "file_name": "df2_007839_item1.jpg"
+  },
+  {
+    "test_number": "TEST_038",
+    "test_index": 38,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_010273_item2.jpg",
+    "file_name": "df2_010273_item2.jpg"
+  },
+  {
+    "test_number": "TEST_039",
+    "test_index": 39,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_010954_item1.jpg",
+    "file_name": "df2_010954_item1.jpg"
+  },
+  {
+    "test_number": "TEST_040",
+    "test_index": 40,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_011238_item2.jpg",
+    "file_name": "df2_011238_item2.jpg"
+  },
+  {
+    "test_number": "TEST_041",
+    "test_index": 41,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_012262_item2.jpg",
+    "file_name": "df2_012262_item2.jpg"
+  },
+  {
+    "test_number": "TEST_042",
+    "test_index": 42,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_012549_item2.jpg",
+    "file_name": "df2_012549_item2.jpg"
+  },
+  {
+    "test_number": "TEST_043",
+    "test_index": 43,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_012580_item1.jpg",
+    "file_name": "df2_012580_item1.jpg"
+  },
+  {
+    "test_number": "TEST_044",
+    "test_index": 44,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_012673_item2.jpg",
+    "file_name": "df2_012673_item2.jpg"
+  },
+  {
+    "test_number": "TEST_045",
+    "test_index": 45,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_014825_item2.jpg",
+    "file_name": "df2_014825_item2.jpg"
+  },
+  {
+    "test_number": "TEST_046",
+    "test_index": 46,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_015658_item2.jpg",
+    "file_name": "df2_015658_item2.jpg"
+  },
+  {
+    "test_number": "TEST_047",
+    "test_index": 47,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_017077_item1.jpg",
+    "file_name": "df2_017077_item1.jpg"
+  },
+  {
+    "test_number": "TEST_048",
+    "test_index": 48,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_017490_item2.jpg",
+    "file_name": "df2_017490_item2.jpg"
+  },
+  {
+    "test_number": "TEST_049",
+    "test_index": 49,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_022155_item2.jpg",
+    "file_name": "df2_022155_item2.jpg"
+  },
+  {
+    "test_number": "TEST_050",
+    "test_index": 50,
+    "expected_category": "bottoms",
+    "image_path": "dataset/val/bottoms/df2_024701_item2.jpg",
+    "file_name": "df2_024701_item2.jpg"
+  },
+  {
+    "test_number": "TEST_051",
+    "test_index": 51,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_001934_item2.jpg",
+    "file_name": "df2_001934_item2.jpg"
+  },
+  {
+    "test_number": "TEST_052",
+    "test_index": 52,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_003983_item1.jpg",
+    "file_name": "df2_003983_item1.jpg"
+  },
+  {
+    "test_number": "TEST_053",
+    "test_index": 53,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_004287_item1.jpg",
+    "file_name": "df2_004287_item1.jpg"
+  },
+  {
+    "test_number": "TEST_054",
+    "test_index": 54,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_006228_item1.jpg",
+    "file_name": "df2_006228_item1.jpg"
+  },
+  {
+    "test_number": "TEST_055",
+    "test_index": 55,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_006529_item1.jpg",
+    "file_name": "df2_006529_item1.jpg"
+  },
+  {
+    "test_number": "TEST_056",
+    "test_index": 56,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_007499_item1.jpg",
+    "file_name": "df2_007499_item1.jpg"
+  },
+  {
+    "test_number": "TEST_057",
+    "test_index": 57,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_008977_item1.jpg",
+    "file_name": "df2_008977_item1.jpg"
+  },
+  {
+    "test_number": "TEST_058",
+    "test_index": 58,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_009065_item1.jpg",
+    "file_name": "df2_009065_item1.jpg"
+  },
+  {
+    "test_number": "TEST_059",
+    "test_index": 59,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_009376_item1.jpg",
+    "file_name": "df2_009376_item1.jpg"
+  },
+  {
+    "test_number": "TEST_060",
+    "test_index": 60,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_009907_item1.jpg",
+    "file_name": "df2_009907_item1.jpg"
+  },
+  {
+    "test_number": "TEST_061",
+    "test_index": 61,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_010304_item1.jpg",
+    "file_name": "df2_010304_item1.jpg"
+  },
+  {
+    "test_number": "TEST_062",
+    "test_index": 62,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_010343_item1.jpg",
+    "file_name": "df2_010343_item1.jpg"
+  },
+  {
+    "test_number": "TEST_063",
+    "test_index": 63,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_010577_item1.jpg",
+    "file_name": "df2_010577_item1.jpg"
+  },
+  {
+    "test_number": "TEST_064",
+    "test_index": 64,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_011140_item1.jpg",
+    "file_name": "df2_011140_item1.jpg"
+  },
+  {
+    "test_number": "TEST_065",
+    "test_index": 65,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_011660_item1.jpg",
+    "file_name": "df2_011660_item1.jpg"
+  },
+  {
+    "test_number": "TEST_066",
+    "test_index": 66,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_011942_item1.jpg",
+    "file_name": "df2_011942_item1.jpg"
+  },
+  {
+    "test_number": "TEST_067",
+    "test_index": 67,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_012934_item2.jpg",
+    "file_name": "df2_012934_item2.jpg"
+  },
+  {
+    "test_number": "TEST_068",
+    "test_index": 68,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_012992_item1.jpg",
+    "file_name": "df2_012992_item1.jpg"
+  },
+  {
+    "test_number": "TEST_069",
+    "test_index": 69,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_013171_item1.jpg",
+    "file_name": "df2_013171_item1.jpg"
+  },
+  {
+    "test_number": "TEST_070",
+    "test_index": 70,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_014748_item1.jpg",
+    "file_name": "df2_014748_item1.jpg"
+  },
+  {
+    "test_number": "TEST_071",
+    "test_index": 71,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_014899_item2.jpg",
+    "file_name": "df2_014899_item2.jpg"
+  },
+  {
+    "test_number": "TEST_072",
+    "test_index": 72,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_015072_item1.jpg",
+    "file_name": "df2_015072_item1.jpg"
+  },
+  {
+    "test_number": "TEST_073",
+    "test_index": 73,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_015356_item1.jpg",
+    "file_name": "df2_015356_item1.jpg"
+  },
+  {
+    "test_number": "TEST_074",
+    "test_index": 74,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_018736_item1.jpg",
+    "file_name": "df2_018736_item1.jpg"
+  },
+  {
+    "test_number": "TEST_075",
+    "test_index": 75,
+    "expected_category": "dresses",
+    "image_path": "dataset/val/dresses/df2_019253_item1.jpg",
+    "file_name": "df2_019253_item1.jpg"
+  },
+  {
+    "test_number": "TEST_076",
+    "test_index": 76,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_002159_item1.jpg",
+    "file_name": "df2_002159_item1.jpg"
+  },
+  {
+    "test_number": "TEST_077",
+    "test_index": 77,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_002342_item1.jpg",
+    "file_name": "df2_002342_item1.jpg"
+  },
+  {
+    "test_number": "TEST_078",
+    "test_index": 78,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_002783_item1.jpg",
+    "file_name": "df2_002783_item1.jpg"
+  },
+  {
+    "test_number": "TEST_079",
+    "test_index": 79,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_003412_item1.jpg",
+    "file_name": "df2_003412_item1.jpg"
+  },
+  {
+    "test_number": "TEST_080",
+    "test_index": 80,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_004807_item1.jpg",
+    "file_name": "df2_004807_item1.jpg"
+  },
+  {
+    "test_number": "TEST_081",
+    "test_index": 81,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_004874_item1.jpg",
+    "file_name": "df2_004874_item1.jpg"
+  },
+  {
+    "test_number": "TEST_082",
+    "test_index": 82,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_004946_item2.jpg",
+    "file_name": "df2_004946_item2.jpg"
+  },
+  {
+    "test_number": "TEST_083",
+    "test_index": 83,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_005354_item1.jpg",
+    "file_name": "df2_005354_item1.jpg"
+  },
+  {
+    "test_number": "TEST_084",
+    "test_index": 84,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_006873_item1.jpg",
+    "file_name": "df2_006873_item1.jpg"
+  },
+  {
+    "test_number": "TEST_085",
+    "test_index": 85,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_007586_item1.jpg",
+    "file_name": "df2_007586_item1.jpg"
+  },
+  {
+    "test_number": "TEST_086",
+    "test_index": 86,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_008261_item1.jpg",
+    "file_name": "df2_008261_item1.jpg"
+  },
+  {
+    "test_number": "TEST_087",
+    "test_index": 87,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_008561_item2.jpg",
+    "file_name": "df2_008561_item2.jpg"
+  },
+  {
+    "test_number": "TEST_088",
+    "test_index": 88,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_010172_item1.jpg",
+    "file_name": "df2_010172_item1.jpg"
+  },
+  {
+    "test_number": "TEST_089",
+    "test_index": 89,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_011546_item2.jpg",
+    "file_name": "df2_011546_item2.jpg"
+  },
+  {
+    "test_number": "TEST_090",
+    "test_index": 90,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_011872_item1.jpg",
+    "file_name": "df2_011872_item1.jpg"
+  },
+  {
+    "test_number": "TEST_091",
+    "test_index": 91,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_011942_item2.jpg",
+    "file_name": "df2_011942_item2.jpg"
+  },
+  {
+    "test_number": "TEST_092",
+    "test_index": 92,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_012105_item1.jpg",
+    "file_name": "df2_012105_item1.jpg"
+  },
+  {
+    "test_number": "TEST_093",
+    "test_index": 93,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_012674_item1.jpg",
+    "file_name": "df2_012674_item1.jpg"
+  },
+  {
+    "test_number": "TEST_094",
+    "test_index": 94,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_012934_item1.jpg",
+    "file_name": "df2_012934_item1.jpg"
+  },
+  {
+    "test_number": "TEST_095",
+    "test_index": 95,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_014408_item1.jpg",
+    "file_name": "df2_014408_item1.jpg"
+  },
+  {
+    "test_number": "TEST_096",
+    "test_index": 96,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_014823_item1.jpg",
+    "file_name": "df2_014823_item1.jpg"
+  },
+  {
+    "test_number": "TEST_097",
+    "test_index": 97,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_019212_item1.jpg",
+    "file_name": "df2_019212_item1.jpg"
+  },
+  {
+    "test_number": "TEST_098",
+    "test_index": 98,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_019611_item2.jpg",
+    "file_name": "df2_019611_item2.jpg"
+  },
+  {
+    "test_number": "TEST_099",
+    "test_index": 99,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_020913_item1.jpg",
+    "file_name": "df2_020913_item1.jpg"
+  },
+  {
+    "test_number": "TEST_100",
+    "test_index": 100,
+    "expected_category": "outerwear",
+    "image_path": "dataset/val/outerwear/df2_021735_item2.jpg",
+    "file_name": "df2_021735_item2.jpg"
+  }
+]

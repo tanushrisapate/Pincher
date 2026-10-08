@@ -1,0 +1,15 @@
+{
+  "model_path": "c:\\Users\\ASUS\\Desktop\\PIncher\\models\\exports\\pincher_4class_small_v1_web.onnx",
+  "total_size_bytes": 4312601,
+  "has_external_data": false,
+  "agreement_pct": 100.0,
+  "num_disagreements": 0,
+  "max_abs_logit_diff": 6.363913416862488e-05,
+  "mean_abs_logit_diff": 6.277753971517086e-06,
+  "max_abs_prob_diff": 1.3232231140136719e-05,
+  "mean_abs_prob_diff": 6.781300301099691e-07,
+  "torch_val_accuracy": 78.6,
+  "onnx_val_accuracy": 78.6,
+  "torch_val_macro_f1": 78.47,
+  "onnx_val_macro_f1": 78.47
+}

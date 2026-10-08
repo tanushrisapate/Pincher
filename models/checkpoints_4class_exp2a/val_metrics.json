@@ -1,0 +1,1382 @@
+[
+  {
+    "global_epoch": 1,
+    "stage": "Stage 1",
+    "metrics": {
+      "accuracy": 68.0,
+      "macro_f1": 67.96,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 192,
+          "false_positive": 66,
+          "false_negative": 58,
+          "precision": 74.42,
+          "recall": 76.8,
+          "f1_score": 75.59
+        },
+        "dresses": {
+          "true_positive": 167,
+          "false_positive": 84,
+          "false_negative": 83,
+          "precision": 66.53,
+          "recall": 66.8,
+          "f1_score": 66.67
+        },
+        "outerwear": {
+          "true_positive": 162,
+          "false_positive": 93,
+          "false_negative": 88,
+          "precision": 63.53,
+          "recall": 64.8,
+          "f1_score": 64.16
+        },
+        "tops": {
+          "true_positive": 159,
+          "false_positive": 77,
+          "false_negative": 91,
+          "precision": 67.37,
+          "recall": 63.6,
+          "f1_score": 65.43
+        }
+      },
+      "confusion_matrix": [
+        [
+          192,
+          21,
+          14,
+          23
+        ],
+        [
+          12,
+          167,
+          38,
+          33
+        ],
+        [
+          27,
+          40,
+          162,
+          21
+        ],
+        [
+          27,
+          23,
+          41,
+          159
+        ]
+      ],
+      "loss": 0.8705
+    }
+  },
+  {
+    "global_epoch": 2,
+    "stage": "Stage 1",
+    "metrics": {
+      "accuracy": 66.8,
+      "macro_f1": 66.56,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 185,
+          "false_positive": 51,
+          "false_negative": 65,
+          "precision": 78.39,
+          "recall": 74.0,
+          "f1_score": 76.13
+        },
+        "dresses": {
+          "true_positive": 196,
+          "false_positive": 147,
+          "false_negative": 54,
+          "precision": 57.14,
+          "recall": 78.4,
+          "f1_score": 66.1
+        },
+        "outerwear": {
+          "true_positive": 123,
+          "false_positive": 54,
+          "false_negative": 127,
+          "precision": 69.49,
+          "recall": 49.2,
+          "f1_score": 57.61
+        },
+        "tops": {
+          "true_positive": 164,
+          "false_positive": 80,
+          "false_negative": 86,
+          "precision": 67.21,
+          "recall": 65.6,
+          "f1_score": 66.4
+        }
+      },
+      "confusion_matrix": [
+        [
+          185,
+          31,
+          14,
+          20
+        ],
+        [
+          7,
+          196,
+          17,
+          30
+        ],
+        [
+          23,
+          74,
+          123,
+          30
+        ],
+        [
+          21,
+          42,
+          23,
+          164
+        ]
+      ],
+      "loss": 0.884
+    }
+  },
+  {
+    "global_epoch": 3,
+    "stage": "Stage 1",
+    "metrics": {
+      "accuracy": 68.1,
+      "macro_f1": 67.94,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 197,
+          "false_positive": 65,
+          "false_negative": 53,
+          "precision": 75.19,
+          "recall": 78.8,
+          "f1_score": 76.95
+        },
+        "dresses": {
+          "true_positive": 181,
+          "false_positive": 115,
+          "false_negative": 69,
+          "precision": 61.15,
+          "recall": 72.4,
+          "f1_score": 66.3
+        },
+        "outerwear": {
+          "true_positive": 140,
+          "false_positive": 70,
+          "false_negative": 110,
+          "precision": 66.67,
+          "recall": 56.0,
+          "f1_score": 60.87
+        },
+        "tops": {
+          "true_positive": 163,
+          "false_positive": 69,
+          "false_negative": 87,
+          "precision": 70.26,
+          "recall": 65.2,
+          "f1_score": 67.63
+        }
+      },
+      "confusion_matrix": [
+        [
+          197,
+          24,
+          8,
+          21
+        ],
+        [
+          15,
+          181,
+          27,
+          27
+        ],
+        [
+          26,
+          63,
+          140,
+          21
+        ],
+        [
+          24,
+          28,
+          35,
+          163
+        ]
+      ],
+      "loss": 0.8703
+    }
+  },
+  {
+    "global_epoch": 4,
+    "stage": "Stage 1",
+    "metrics": {
+      "accuracy": 67.8,
+      "macro_f1": 67.02,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 231,
+          "false_positive": 124,
+          "false_negative": 19,
+          "precision": 65.07,
+          "recall": 92.4,
+          "f1_score": 76.36
+        },
+        "dresses": {
+          "true_positive": 176,
+          "false_positive": 108,
+          "false_negative": 74,
+          "precision": 61.97,
+          "recall": 70.4,
+          "f1_score": 65.92
+        },
+        "outerwear": {
+          "true_positive": 127,
+          "false_positive": 42,
+          "false_negative": 123,
+          "precision": 75.15,
+          "recall": 50.8,
+          "f1_score": 60.62
+        },
+        "tops": {
+          "true_positive": 144,
+          "false_positive": 48,
+          "false_negative": 106,
+          "precision": 75.0,
+          "recall": 57.6,
+          "f1_score": 65.16
+        }
+      },
+      "confusion_matrix": [
+        [
+          231,
+          9,
+          2,
+          8
+        ],
+        [
+          34,
+          176,
+          18,
+          22
+        ],
+        [
+          44,
+          61,
+          127,
+          18
+        ],
+        [
+          46,
+          38,
+          22,
+          144
+        ]
+      ],
+      "loss": 0.9155
+    }
+  },
+  {
+    "global_epoch": 5,
+    "stage": "Stage 1",
+    "metrics": {
+      "accuracy": 68.8,
+      "macro_f1": 68.61,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 198,
+          "false_positive": 55,
+          "false_negative": 52,
+          "precision": 78.26,
+          "recall": 79.2,
+          "f1_score": 78.73
+        },
+        "dresses": {
+          "true_positive": 200,
+          "false_positive": 150,
+          "false_negative": 50,
+          "precision": 57.14,
+          "recall": 80.0,
+          "f1_score": 66.67
+        },
+        "outerwear": {
+          "true_positive": 132,
+          "false_positive": 49,
+          "false_negative": 118,
+          "precision": 72.93,
+          "recall": 52.8,
+          "f1_score": 61.25
+        },
+        "tops": {
+          "true_positive": 158,
+          "false_positive": 58,
+          "false_negative": 92,
+          "precision": 73.15,
+          "recall": 63.2,
+          "f1_score": 67.81
+        }
+      },
+      "confusion_matrix": [
+        [
+          198,
+          28,
+          8,
+          16
+        ],
+        [
+          10,
+          200,
+          19,
+          21
+        ],
+        [
+          21,
+          76,
+          132,
+          21
+        ],
+        [
+          24,
+          46,
+          22,
+          158
+        ]
+      ],
+      "loss": 0.8798
+    }
+  },
+  {
+    "global_epoch": 6,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 71.9,
+      "macro_f1": 72.0,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 196,
+          "false_positive": 39,
+          "false_negative": 54,
+          "precision": 83.4,
+          "recall": 78.4,
+          "f1_score": 80.82
+        },
+        "dresses": {
+          "true_positive": 173,
+          "false_positive": 68,
+          "false_negative": 77,
+          "precision": 71.78,
+          "recall": 69.2,
+          "f1_score": 70.47
+        },
+        "outerwear": {
+          "true_positive": 169,
+          "false_positive": 80,
+          "false_negative": 81,
+          "precision": 67.87,
+          "recall": 67.6,
+          "f1_score": 67.74
+        },
+        "tops": {
+          "true_positive": 181,
+          "false_positive": 94,
+          "false_negative": 69,
+          "precision": 65.82,
+          "recall": 72.4,
+          "f1_score": 68.95
+        }
+      },
+      "confusion_matrix": [
+        [
+          196,
+          10,
+          14,
+          30
+        ],
+        [
+          8,
+          173,
+          33,
+          36
+        ],
+        [
+          18,
+          35,
+          169,
+          28
+        ],
+        [
+          13,
+          23,
+          33,
+          181
+        ]
+      ],
+      "loss": 0.7906
+    }
+  },
+  {
+    "global_epoch": 7,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 74.3,
+      "macro_f1": 74.25,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 213,
+          "false_positive": 42,
+          "false_negative": 37,
+          "precision": 83.53,
+          "recall": 85.2,
+          "f1_score": 84.36
+        },
+        "dresses": {
+          "true_positive": 163,
+          "false_positive": 52,
+          "false_negative": 87,
+          "precision": 75.81,
+          "recall": 65.2,
+          "f1_score": 70.11
+        },
+        "outerwear": {
+          "true_positive": 192,
+          "false_positive": 99,
+          "false_negative": 58,
+          "precision": 65.98,
+          "recall": 76.8,
+          "f1_score": 70.98
+        },
+        "tops": {
+          "true_positive": 175,
+          "false_positive": 64,
+          "false_negative": 75,
+          "precision": 73.22,
+          "recall": 70.0,
+          "f1_score": 71.57
+        }
+      },
+      "confusion_matrix": [
+        [
+          213,
+          8,
+          15,
+          14
+        ],
+        [
+          11,
+          163,
+          45,
+          31
+        ],
+        [
+          15,
+          24,
+          192,
+          19
+        ],
+        [
+          16,
+          20,
+          39,
+          175
+        ]
+      ],
+      "loss": 0.7661
+    }
+  },
+  {
+    "global_epoch": 8,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 75.5,
+      "macro_f1": 75.38,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 221,
+          "false_positive": 48,
+          "false_negative": 29,
+          "precision": 82.16,
+          "recall": 88.4,
+          "f1_score": 85.16
+        },
+        "dresses": {
+          "true_positive": 167,
+          "false_positive": 46,
+          "false_negative": 83,
+          "precision": 78.4,
+          "recall": 66.8,
+          "f1_score": 72.14
+        },
+        "outerwear": {
+          "true_positive": 183,
+          "false_positive": 75,
+          "false_negative": 67,
+          "precision": 70.93,
+          "recall": 73.2,
+          "f1_score": 72.05
+        },
+        "tops": {
+          "true_positive": 184,
+          "false_positive": 76,
+          "false_negative": 66,
+          "precision": 70.77,
+          "recall": 73.6,
+          "f1_score": 72.16
+        }
+      },
+      "confusion_matrix": [
+        [
+          221,
+          5,
+          8,
+          16
+        ],
+        [
+          14,
+          167,
+          36,
+          33
+        ],
+        [
+          19,
+          21,
+          183,
+          27
+        ],
+        [
+          15,
+          20,
+          31,
+          184
+        ]
+      ],
+      "loss": 0.7541
+    }
+  },
+  {
+    "global_epoch": 9,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 75.7,
+      "macro_f1": 75.63,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 216,
+          "false_positive": 41,
+          "false_negative": 34,
+          "precision": 84.05,
+          "recall": 86.4,
+          "f1_score": 85.21
+        },
+        "dresses": {
+          "true_positive": 194,
+          "false_positive": 84,
+          "false_negative": 56,
+          "precision": 69.78,
+          "recall": 77.6,
+          "f1_score": 73.48
+        },
+        "outerwear": {
+          "true_positive": 170,
+          "false_positive": 60,
+          "false_negative": 80,
+          "precision": 73.91,
+          "recall": 68.0,
+          "f1_score": 70.83
+        },
+        "tops": {
+          "true_positive": 177,
+          "false_positive": 58,
+          "false_negative": 73,
+          "precision": 75.32,
+          "recall": 70.8,
+          "f1_score": 72.99
+        }
+      },
+      "confusion_matrix": [
+        [
+          216,
+          13,
+          6,
+          15
+        ],
+        [
+          11,
+          194,
+          25,
+          20
+        ],
+        [
+          18,
+          39,
+          170,
+          23
+        ],
+        [
+          12,
+          32,
+          29,
+          177
+        ]
+      ],
+      "loss": 0.7482
+    }
+  },
+  {
+    "global_epoch": 10,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 75.5,
+      "macro_f1": 75.45,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 215,
+          "false_positive": 43,
+          "false_negative": 35,
+          "precision": 83.33,
+          "recall": 86.0,
+          "f1_score": 84.65
+        },
+        "dresses": {
+          "true_positive": 178,
+          "false_positive": 72,
+          "false_negative": 72,
+          "precision": 71.2,
+          "recall": 71.2,
+          "f1_score": 71.2
+        },
+        "outerwear": {
+          "true_positive": 183,
+          "false_positive": 69,
+          "false_negative": 67,
+          "precision": 72.62,
+          "recall": 73.2,
+          "f1_score": 72.91
+        },
+        "tops": {
+          "true_positive": 179,
+          "false_positive": 61,
+          "false_negative": 71,
+          "precision": 74.58,
+          "recall": 71.6,
+          "f1_score": 73.06
+        }
+      },
+      "confusion_matrix": [
+        [
+          215,
+          13,
+          9,
+          13
+        ],
+        [
+          12,
+          178,
+          33,
+          27
+        ],
+        [
+          16,
+          30,
+          183,
+          21
+        ],
+        [
+          15,
+          29,
+          27,
+          179
+        ]
+      ],
+      "loss": 0.7378
+    }
+  },
+  {
+    "global_epoch": 11,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 76.3,
+      "macro_f1": 76.25,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 214,
+          "false_positive": 35,
+          "false_negative": 36,
+          "precision": 85.94,
+          "recall": 85.6,
+          "f1_score": 85.77
+        },
+        "dresses": {
+          "true_positive": 166,
+          "false_positive": 46,
+          "false_negative": 84,
+          "precision": 78.3,
+          "recall": 66.4,
+          "f1_score": 71.86
+        },
+        "outerwear": {
+          "true_positive": 181,
+          "false_positive": 66,
+          "false_negative": 69,
+          "precision": 73.28,
+          "recall": 72.4,
+          "f1_score": 72.84
+        },
+        "tops": {
+          "true_positive": 202,
+          "false_positive": 90,
+          "false_negative": 48,
+          "precision": 69.18,
+          "recall": 80.8,
+          "f1_score": 74.54
+        }
+      },
+      "confusion_matrix": [
+        [
+          214,
+          6,
+          11,
+          19
+        ],
+        [
+          10,
+          166,
+          32,
+          42
+        ],
+        [
+          15,
+          25,
+          181,
+          29
+        ],
+        [
+          10,
+          15,
+          23,
+          202
+        ]
+      ],
+      "loss": 0.7638
+    }
+  },
+  {
+    "global_epoch": 12,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 75.7,
+      "macro_f1": 75.76,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 207,
+          "false_positive": 32,
+          "false_negative": 43,
+          "precision": 86.61,
+          "recall": 82.8,
+          "f1_score": 84.66
+        },
+        "dresses": {
+          "true_positive": 187,
+          "false_positive": 82,
+          "false_negative": 63,
+          "precision": 69.52,
+          "recall": 74.8,
+          "f1_score": 72.06
+        },
+        "outerwear": {
+          "true_positive": 175,
+          "false_positive": 60,
+          "false_negative": 75,
+          "precision": 74.47,
+          "recall": 70.0,
+          "f1_score": 72.16
+        },
+        "tops": {
+          "true_positive": 188,
+          "false_positive": 69,
+          "false_negative": 62,
+          "precision": 73.15,
+          "recall": 75.2,
+          "f1_score": 74.16
+        }
+      },
+      "confusion_matrix": [
+        [
+          207,
+          17,
+          9,
+          17
+        ],
+        [
+          9,
+          187,
+          27,
+          27
+        ],
+        [
+          14,
+          36,
+          175,
+          25
+        ],
+        [
+          9,
+          29,
+          24,
+          188
+        ]
+      ],
+      "loss": 0.758
+    }
+  },
+  {
+    "global_epoch": 13,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 76.5,
+      "macro_f1": 76.34,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 225,
+          "false_positive": 46,
+          "false_negative": 25,
+          "precision": 83.03,
+          "recall": 90.0,
+          "f1_score": 86.37
+        },
+        "dresses": {
+          "true_positive": 186,
+          "false_positive": 72,
+          "false_negative": 64,
+          "precision": 72.09,
+          "recall": 74.4,
+          "f1_score": 73.23
+        },
+        "outerwear": {
+          "true_positive": 167,
+          "false_positive": 48,
+          "false_negative": 83,
+          "precision": 77.67,
+          "recall": 66.8,
+          "f1_score": 71.83
+        },
+        "tops": {
+          "true_positive": 187,
+          "false_positive": 69,
+          "false_negative": 63,
+          "precision": 73.05,
+          "recall": 74.8,
+          "f1_score": 73.91
+        }
+      },
+      "confusion_matrix": [
+        [
+          225,
+          9,
+          5,
+          11
+        ],
+        [
+          11,
+          186,
+          24,
+          29
+        ],
+        [
+          19,
+          35,
+          167,
+          29
+        ],
+        [
+          16,
+          28,
+          19,
+          187
+        ]
+      ],
+      "loss": 0.7561
+    }
+  },
+  {
+    "global_epoch": 14,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.4,
+      "macro_f1": 77.27,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 224,
+          "false_positive": 41,
+          "false_negative": 26,
+          "precision": 84.53,
+          "recall": 89.6,
+          "f1_score": 86.99
+        },
+        "dresses": {
+          "true_positive": 193,
+          "false_positive": 73,
+          "false_negative": 57,
+          "precision": 72.56,
+          "recall": 77.2,
+          "f1_score": 74.81
+        },
+        "outerwear": {
+          "true_positive": 169,
+          "false_positive": 51,
+          "false_negative": 81,
+          "precision": 76.82,
+          "recall": 67.6,
+          "f1_score": 71.91
+        },
+        "tops": {
+          "true_positive": 188,
+          "false_positive": 61,
+          "false_negative": 62,
+          "precision": 75.5,
+          "recall": 75.2,
+          "f1_score": 75.35
+        }
+      },
+      "confusion_matrix": [
+        [
+          224,
+          9,
+          7,
+          10
+        ],
+        [
+          11,
+          193,
+          23,
+          23
+        ],
+        [
+          17,
+          36,
+          169,
+          28
+        ],
+        [
+          13,
+          28,
+          21,
+          188
+        ]
+      ],
+      "loss": 0.7601
+    }
+  },
+  {
+    "global_epoch": 15,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 76.9,
+      "macro_f1": 76.88,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 219,
+          "false_positive": 33,
+          "false_negative": 31,
+          "precision": 86.9,
+          "recall": 87.6,
+          "f1_score": 87.25
+        },
+        "dresses": {
+          "true_positive": 180,
+          "false_positive": 64,
+          "false_negative": 70,
+          "precision": 73.77,
+          "recall": 72.0,
+          "f1_score": 72.87
+        },
+        "outerwear": {
+          "true_positive": 180,
+          "false_positive": 67,
+          "false_negative": 70,
+          "precision": 72.87,
+          "recall": 72.0,
+          "f1_score": 72.43
+        },
+        "tops": {
+          "true_positive": 190,
+          "false_positive": 67,
+          "false_negative": 60,
+          "precision": 73.93,
+          "recall": 76.0,
+          "f1_score": 74.95
+        }
+      },
+      "confusion_matrix": [
+        [
+          219,
+          9,
+          10,
+          12
+        ],
+        [
+          9,
+          180,
+          33,
+          28
+        ],
+        [
+          14,
+          29,
+          180,
+          27
+        ],
+        [
+          10,
+          26,
+          24,
+          190
+        ]
+      ],
+      "loss": 0.7575
+    }
+  },
+  {
+    "global_epoch": 16,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.2,
+      "macro_f1": 77.13,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 222,
+          "false_positive": 37,
+          "false_negative": 28,
+          "precision": 85.71,
+          "recall": 88.8,
+          "f1_score": 87.23
+        },
+        "dresses": {
+          "true_positive": 179,
+          "false_positive": 61,
+          "false_negative": 71,
+          "precision": 74.58,
+          "recall": 71.6,
+          "f1_score": 73.06
+        },
+        "outerwear": {
+          "true_positive": 180,
+          "false_positive": 64,
+          "false_negative": 70,
+          "precision": 73.77,
+          "recall": 72.0,
+          "f1_score": 72.87
+        },
+        "tops": {
+          "true_positive": 191,
+          "false_positive": 66,
+          "false_negative": 59,
+          "precision": 74.32,
+          "recall": 76.4,
+          "f1_score": 75.35
+        }
+      },
+      "confusion_matrix": [
+        [
+          222,
+          6,
+          11,
+          11
+        ],
+        [
+          11,
+          179,
+          31,
+          29
+        ],
+        [
+          15,
+          29,
+          180,
+          26
+        ],
+        [
+          11,
+          26,
+          22,
+          191
+        ]
+      ],
+      "loss": 0.7627
+    }
+  },
+  {
+    "global_epoch": 17,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.3,
+      "macro_f1": 77.17,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 225,
+          "false_positive": 40,
+          "false_negative": 25,
+          "precision": 84.91,
+          "recall": 90.0,
+          "f1_score": 87.38
+        },
+        "dresses": {
+          "true_positive": 187,
+          "false_positive": 70,
+          "false_negative": 63,
+          "precision": 72.76,
+          "recall": 74.8,
+          "f1_score": 73.77
+        },
+        "outerwear": {
+          "true_positive": 169,
+          "false_positive": 49,
+          "false_negative": 81,
+          "precision": 77.52,
+          "recall": 67.6,
+          "f1_score": 72.22
+        },
+        "tops": {
+          "true_positive": 192,
+          "false_positive": 68,
+          "false_negative": 58,
+          "precision": 73.85,
+          "recall": 76.8,
+          "f1_score": 75.29
+        }
+      },
+      "confusion_matrix": [
+        [
+          225,
+          8,
+          7,
+          10
+        ],
+        [
+          11,
+          187,
+          23,
+          29
+        ],
+        [
+          17,
+          35,
+          169,
+          29
+        ],
+        [
+          12,
+          27,
+          19,
+          192
+        ]
+      ],
+      "loss": 0.7678
+    }
+  },
+  {
+    "global_epoch": 18,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.0,
+      "macro_f1": 76.93,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 221,
+          "false_positive": 36,
+          "false_negative": 29,
+          "precision": 85.99,
+          "recall": 88.4,
+          "f1_score": 87.18
+        },
+        "dresses": {
+          "true_positive": 184,
+          "false_positive": 67,
+          "false_negative": 66,
+          "precision": 73.31,
+          "recall": 73.6,
+          "f1_score": 73.45
+        },
+        "outerwear": {
+          "true_positive": 172,
+          "false_positive": 55,
+          "false_negative": 78,
+          "precision": 75.77,
+          "recall": 68.8,
+          "f1_score": 72.12
+        },
+        "tops": {
+          "true_positive": 193,
+          "false_positive": 72,
+          "false_negative": 57,
+          "precision": 72.83,
+          "recall": 77.2,
+          "f1_score": 74.95
+        }
+      },
+      "confusion_matrix": [
+        [
+          221,
+          8,
+          8,
+          13
+        ],
+        [
+          10,
+          184,
+          27,
+          29
+        ],
+        [
+          15,
+          33,
+          172,
+          30
+        ],
+        [
+          11,
+          26,
+          20,
+          193
+        ]
+      ],
+      "loss": 0.7674
+    }
+  },
+  {
+    "global_epoch": 19,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.4,
+      "macro_f1": 77.33,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 222,
+          "false_positive": 35,
+          "false_negative": 28,
+          "precision": 86.38,
+          "recall": 88.8,
+          "f1_score": 87.57
+        },
+        "dresses": {
+          "true_positive": 187,
+          "false_positive": 68,
+          "false_negative": 63,
+          "precision": 73.33,
+          "recall": 74.8,
+          "f1_score": 74.06
+        },
+        "outerwear": {
+          "true_positive": 174,
+          "false_positive": 55,
+          "false_negative": 76,
+          "precision": 75.98,
+          "recall": 69.6,
+          "f1_score": 72.65
+        },
+        "tops": {
+          "true_positive": 191,
+          "false_positive": 68,
+          "false_negative": 59,
+          "precision": 73.75,
+          "recall": 76.4,
+          "f1_score": 75.05
+        }
+      },
+      "confusion_matrix": [
+        [
+          222,
+          8,
+          8,
+          12
+        ],
+        [
+          9,
+          187,
+          26,
+          28
+        ],
+        [
+          15,
+          33,
+          174,
+          28
+        ],
+        [
+          11,
+          27,
+          21,
+          191
+        ]
+      ],
+      "loss": 0.7632
+    }
+  },
+  {
+    "global_epoch": 20,
+    "stage": "Stage 2",
+    "metrics": {
+      "accuracy": 77.4,
+      "macro_f1": 77.3,
+      "per_class": {
+        "bottoms": {
+          "true_positive": 224,
+          "false_positive": 38,
+          "false_negative": 26,
+          "precision": 85.5,
+          "recall": 89.6,
+          "f1_score": 87.5
+        },
+        "dresses": {
+          "true_positive": 188,
+          "false_positive": 71,
+          "false_negative": 62,
+          "precision": 72.59,
+          "recall": 75.2,
+          "f1_score": 73.87
+        },
+        "outerwear": {
+          "true_positive": 172,
+          "false_positive": 52,
+          "false_negative": 78,
+          "precision": 76.79,
+          "recall": 68.8,
+          "f1_score": 72.57
+        },
+        "tops": {
+          "true_positive": 190,
+          "false_positive": 65,
+          "false_negative": 60,
+          "precision": 74.51,
+          "recall": 76.0,
+          "f1_score": 75.25
+        }
+      },
+      "confusion_matrix": [
+        [
+          224,
+          8,
+          7,
+          11
+        ],
+        [
+          10,
+          188,
+          24,
+          28
+        ],
+        [
+          17,
+          35,
+          172,
+          26
+        ],
+        [
+          11,
+          28,
+          21,
+          190
+        ]
+      ],
+      "loss": 0.7644
+    }
+  }
+]

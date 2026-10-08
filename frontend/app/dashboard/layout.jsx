@@ -8,12 +8,9 @@ import { WeatherProvider } from "@/app/context/WeatherContext";
 import {
   LayoutDashboard,
   Shirt,
-  Wand2,
   Sparkles,
   Upload,
   Heart,
-  Palette,
-  BarChart2,
   Menu,
   Star,
   X,
@@ -25,11 +22,8 @@ const NAV_LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: Shirt },
   { href: "/dashboard/recommendations", label: "AI Stylist", icon: Sparkles, isStylist: true },
-  { href: "/dashboard/outfit-builder", label: "Studio", icon: Wand2 },
   { href: "/dashboard/upload", label: "Digitize", icon: Upload },
   { href: "/dashboard/saved", label: "Lookbooks", icon: Heart, isLookbooks: true },
-  { href: "/dashboard/insights", label: "Color Theory", icon: Palette },
-  { href: "/dashboard/analytics", label: "Stats", icon: BarChart2, isStats: true },
 ];
 
 export default function DashboardLayout({ children }) {
@@ -100,12 +94,6 @@ export default function DashboardLayout({ children }) {
                     )}
                     {link.isLookbooks && (
                       <Heart
-                        size={11}
-                        className={isActive ? "text-[#A86E18]" : "text-[#737373]"}
-                      />
-                    )}
-                    {link.isStats && (
-                      <BarChart2
                         size={11}
                         className={isActive ? "text-[#A86E18]" : "text-[#737373]"}
                       />

@@ -1,0 +1,47 @@
+{
+  "model_name": "pincher_4class_small_v1",
+  "architecture": "MobileNetV3-Small",
+  "classes": [
+    "bottoms",
+    "dresses",
+    "outerwear",
+    "tops"
+  ],
+  "class_to_idx": {
+    "bottoms": 0,
+    "dresses": 1,
+    "outerwear": 2,
+    "tops": 3
+  },
+  "input": {
+    "name": "input",
+    "shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "output",
+    "shape": [
+      1,
+      4
+    ],
+    "dtype": "float32"
+  },
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "opset": 18
+}

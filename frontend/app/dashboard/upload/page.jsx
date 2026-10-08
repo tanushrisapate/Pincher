@@ -12,8 +12,6 @@ const CATEGORIES = [
   { id: "bottoms", label: "Bottoms", icon: "👖", desc: "Jeans, Trousers, Chinos, Shorts" },
   { id: "outerwear", label: "Outerwear", icon: "🧥", desc: "Jackets, Coats, Blazers, Overcoats" },
   { id: "dresses", label: "Dresses", icon: "👗", desc: "Casual & Formal Dresses, Jumpsuits" },
-  { id: "shoes", label: "Shoes", icon: "👟", desc: "Sneakers, Boots, Loafers, Oxfords" },
-  { id: "accessories", label: "Accessories", icon: "👜", desc: "Bags, Belts, Watches, Hats" },
 ];
 
 const SEASONS = ["Spring", "Summer", "Autumn", "Winter", "All"];
@@ -352,7 +350,7 @@ export default function UploadPage() {
               <label className="text-sm font-semibold text-[#1C1917]">Item Name <span className="text-red-500">*</span></label>
               <input
                 type="text"
-                placeholder="e.g. Jet Black Silk Shirt, Classic Oxford Shoes"
+                placeholder="e.g. Jet Black Silk Shirt, Classic Wool Blazer"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-4 py-3 bg-white rounded-xl border border-[#E7E5E4] focus:outline-none focus:ring-2 focus:ring-[#B8860B] transition-all placeholder:text-[#A8A29E]"
@@ -365,7 +363,7 @@ export default function UploadPage() {
               <label className="text-sm font-semibold text-[#1C1917]">Sub-Type (Optional)</label>
               <input
                 type="text"
-                placeholder="e.g. Oxford Shoes, Denim Jacket, Chinos"
+                placeholder="e.g. Denim Jacket, Pleated Chinos, Maxi Dress"
                 value={formData.subcategory}
                 onChange={(e) => setFormData({ ...formData, subcategory: e.target.value })}
                 className="w-full px-4 py-3 bg-white rounded-xl border border-[#E7E5E4] focus:outline-none focus:ring-2 focus:ring-[#B8860B] transition-all placeholder:text-[#A8A29E]"

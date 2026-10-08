@@ -34,16 +34,16 @@ export default function ResultsPage() {
           <p className="text-[#57534E] text-lg max-w-md mx-auto">
             Build your first outfit to see smart recommendations based on your wardrobe and weather.
           </p>
-          <Link href="/dashboard/outfit-builder">
+          <Link href="/dashboard/recommendations">
             <button className="mt-4 px-8 py-4 bg-[#B8860B] text-white rounded-xl font-medium text-lg hover:bg-[#8C6212] transition-colors shadow-[0_4px_15px_rgba(184,134,11,0.25)] flex items-center gap-2">
               <Sparkles className="w-5 h-5" />
-              Build an Outfit
+              View Recommendations
             </button>
           </Link>
         </motion.div>
 
         <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mt-12">
-          <Link href="/dashboard/outfit-builder">
+          <Link href="/dashboard/recommendations">
             <motion.div 
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -52,12 +52,12 @@ export default function ResultsPage() {
               <div className="p-3 bg-[#B8860B]/10 rounded-full text-[#B8860B]">
                 <Palette className="w-8 h-8" />
               </div>
-              <h3 className="font-semibold text-lg">Try Your Fav Colors</h3>
-              <p className="text-[#A8A29E] text-sm">Experiment with color palettes</p>
+              <h3 className="font-semibold text-lg">AI Recommendations</h3>
+              <p className="text-[#A8A29E] text-sm">Style looks tailored to you</p>
             </motion.div>
           </Link>
           
-          <Link href="/dashboard/outfit-builder">
+          <Link href="/dashboard/recommendations">
             <motion.div 
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}

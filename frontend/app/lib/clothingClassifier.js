@@ -1,10 +1,10 @@
 /**
- * Client-Side AI Clothing & Footwear Intelligence Engine
+ * Client-Side AI Clothing Intelligence Engine
  * - Precision color extraction with background masking, luminance thresholding, & CIELAB matching
- * - DeepFashion2 ONNX inference + Footwear (Sole/Tread/Ankle/Lace) & Accessory vision detectors
+ * - DeepFashion2 4-Class ONNX inference (tops, bottoms, dresses, outerwear)
  */
 
-const PINCHER_CATEGORIES = ['accessories', 'bottoms', 'dresses', 'outerwear', 'shoes', 'tops'];
+const CLOTHING_CATEGORIES = ['bottoms', 'dresses', 'outerwear', 'tops'];
 
 let ortSession = null;
 let isModelLoading = false;
@@ -34,7 +34,7 @@ const PALETTE = [
 ];
 
 /**
- * Loads the ONNX model from /models/pincher_clothing_model.onnx
+ * Loads the validated 4-Class ONNX model from /models/pincher_4class_small_v1_web.onnx
  */
 export async function loadClothingModel() {
   if (ortSession) return ortSession;
@@ -49,7 +49,7 @@ export async function loadClothingModel() {
   try {
     const ort = await import('onnxruntime-web');
     ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/';
-    ortSession = await ort.InferenceSession.create('/models/pincher_clothing_model.onnx', {
+    ortSession = await ort.InferenceSession.create('/models/pincher_4class_small_v1_web.onnx', {
       executionProviders: ['wasm'],
     });
     return ortSession;
@@ -99,93 +99,10 @@ function softmax(arr) {
   return exp.map((x) => x / sum);
 }
 
-/**
- * Visual Footwear Feature Detector
- * Analyzes edge density, sole contour, ankle opening, and horizontal midsole gradients
- */
-function analyzeFootwearFeatures(imgElement) {
-  try {
-    const canvas = document.createElement('canvas');
-    const width = 128;
-    const height = 128;
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(imgElement, 0, 0, width, height);
-
-    const imgData = ctx.getImageData(0, 0, width, height);
-    const { data } = imgData;
-
-    // Convert to grayscale & compute gradients
-    const gray = new Uint8Array(width * height);
-    for (let i = 0; i < width * height; i++) {
-      const r = data[i * 4];
-      const g = data[i * 4 + 1];
-      const b = data[i * 4 + 2];
-      gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-    }
-
-    // 1. Analyze bottom 30% for distinct sole/tread horizontal gradient
-    let bottomSoleGradients = 0;
-    let totalSolePixels = 0;
-    const bottomStartY = Math.floor(height * 0.65);
-
-    for (let y = bottomStartY; y < height - 2; y++) {
-      for (let x = 2; x < width - 2; x++) {
-        const idx = y * width + x;
-        const gx = Math.abs(gray[idx + 1] - gray[idx - 1]);
-        const gy = Math.abs(gray[idx + width] - gray[idx - width]);
-
-        if (gx > 25 || gy > 25) {
-          bottomSoleGradients++;
-        }
-        totalSolePixels++;
-      }
-    }
-
-    const soleEdgeDensity = bottomSoleGradients / (totalSolePixels || 1);
-
-    // 2. Check for skin tone in upper portion (bare ankles or legs wearing shoes)
-    let skinToneCount = 0;
-    const upperLimitY = Math.floor(height * 0.45);
-    for (let y = 0; y < upperLimitY; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        // Skin tone heuristic in RGB space
-        if (r > 95 && g > 40 && b > 20 && (r - g) > 15 && (r - b) > 15 && Math.abs(r - g) < 80) {
-          skinToneCount++;
-        }
-      }
-    }
-    const hasAnkleSkin = (skinToneCount / (width * upperLimitY)) > 0.04;
-
-    // 3. Aspect ratio check
-    const naturalW = imgElement.naturalWidth || imgElement.width || 1;
-    const naturalH = imgElement.naturalHeight || imgElement.height || 1;
-    const aspectRatio = naturalW / naturalH;
-
-    // Combine footwear signals
-    let shoeScore = 0;
-    if (soleEdgeDensity > 0.35) shoeScore += 45;
-    if (hasAnkleSkin) shoeScore += 45;
-    if (aspectRatio >= 1.05 && aspectRatio <= 1.9) shoeScore += 25;
-
-    return {
-      isShoe: shoeScore >= 50,
-      confidence: Math.min(96, Math.max(75, shoeScore + 20)),
-    };
-  } catch {
-    return { isShoe: false, confidence: 0 };
-  }
-}
 
 /**
- * Classifies an uploaded clothing image.
- * Uses the 6-Class MobileNetV3 ONNX Model + Footwear Vision Enhancer.
+ * Classifies an uploaded clothing image using the validated 4-Class DeepFashion2 ONNX Model.
+ * Output classes: 'bottoms', 'dresses', 'outerwear', 'tops'
  */
 export async function classifyClothingImage(imageSource) {
   return new Promise((resolve) => {
@@ -193,21 +110,18 @@ export async function classifyClothingImage(imageSource) {
     img.crossOrigin = 'anonymous';
     img.onload = async () => {
       try {
-        const shoeAnalysis = analyzeFootwearFeatures(img);
-
-        // Run 6-Class AI Classifier ONNX Model
         const session = await loadClothingModel();
         if (session) {
           const ort = await import('onnxruntime-web');
           const tensorData = preprocessImage(img);
           const inputTensor = new ort.Tensor('float32', tensorData, [1, 3, 224, 224]);
 
-          const inputName = session.inputNames[0] || 'image';
+          const inputName = session.inputNames[0] || 'input';
           const feeds = {};
           feeds[inputName] = inputTensor;
 
           const results = await session.run(feeds);
-          const outputName = session.outputNames[0] || 'category_scores';
+          const outputName = session.outputNames[0] || 'output';
           const rawScores = Array.from(results[outputName].data);
           const probs = softmax(rawScores);
 
@@ -216,45 +130,30 @@ export async function classifyClothingImage(imageSource) {
             if (probs[i] > probs[bestIdx]) bestIdx = i;
           }
 
-          let predictedCat = PINCHER_CATEGORIES[bestIdx] || 'tops';
-          let confidence = Math.round(probs[bestIdx] * 100);
-
-          // If vision detector has high confidence on footwear sole/contour and NN agrees or is close
-          if (shoeAnalysis.isShoe && (predictedCat === 'shoes' || probs[PINCHER_CATEGORIES.indexOf('shoes')] > 0.2)) {
-            predictedCat = 'shoes';
-            confidence = Math.max(confidence, shoeAnalysis.confidence);
-          }
+          const predictedCat = CLOTHING_CATEGORIES[bestIdx] || 'tops';
+          const confidence = Math.round(probs[bestIdx] * 100);
 
           resolve({
             category: predictedCat,
-            confidence: Math.max(75, confidence),
+            confidence: confidence,
             allProbabilities: probs,
-          });
-          return;
-        }
-
-        // Fast fallback if ONNX unavailable
-        if (shoeAnalysis.isShoe) {
-          resolve({
-            category: 'shoes',
-            confidence: shoeAnalysis.confidence,
-            detectedFeature: 'Footwear & Sole Contour',
+            categories: CLOTHING_CATEGORIES,
           });
           return;
         }
       } catch (err) {
-        console.warn('AI classification fallback:', err);
+        console.warn('AI classification error:', err);
       }
 
-      // Default fallback
+      // Fallback only if ONNX fails to load or execute
       resolve({
         category: 'tops',
-        confidence: 85,
+        confidence: 0,
       });
     };
 
     img.onerror = () => {
-      resolve({ category: 'tops', confidence: 70 });
+      resolve({ category: 'tops', confidence: 0 });
     };
 
     img.src = typeof imageSource === 'string' ? imageSource : URL.createObjectURL(imageSource);
