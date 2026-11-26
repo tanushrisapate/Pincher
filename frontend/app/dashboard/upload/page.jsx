@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Upload, X, Check, Sparkles, AlertCircle, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { classifyClothingImage, extractDominantColor } from "@/app/lib/clothingClassifier";
+import { extractDominantColor } from "@/app/lib/clothingClassifier";
 
 const CATEGORIES = [
   { id: "tops", label: "Tops", icon: "👕", desc: "Shirts, T-shirts, Polos, Hoodies" },
@@ -103,24 +103,62 @@ export default function UploadPage() {
         // 1. Precision Dominant Color Extraction
         const colorResult = extractDominantColor(tempImg);
 
-        // 2. AI DeepFashion2 Inference
-        const aiResult = await classifyClothingImage(dataUrl);
+        // 2. AI DeepFashion2 Inference via Next.js Backend Proxy
+        try {
+          const proxyFormData = new FormData();
+          proxyFormData.append("file", file);
 
-        setAiDetection(aiResult);
+          const res = await fetch("/api/classify", {
+            method: "POST",
+            body: proxyFormData,
+          });
 
-        // Formulate smart garment title
-        const formattedCategory = aiResult.category.charAt(0).toUpperCase() + aiResult.category.slice(1);
-        const suggestedTitle = `${colorResult.name} ${formattedCategory}`;
+          const data = await res.json().catch(() => null);
 
-        setFormData((prev) => ({
-          ...prev,
-          name: prev.name || suggestedTitle,
-          category: aiResult.category,
-          color_hex: colorResult.hex,
-          color_name: colorResult.name,
-        }));
+          if (res.ok && data?.success && data?.category) {
+            const aiResult = {
+              category: data.category.toLowerCase(),
+              confidence: Math.round(data.confidence * 100),
+              probabilities: data.probabilities,
+            };
+            setAiDetection(aiResult);
 
-        setIsAnalyzing(false);
+            const formattedCategory = aiResult.category.charAt(0).toUpperCase() + aiResult.category.slice(1);
+            const suggestedTitle = `${colorResult.name} ${formattedCategory}`;
+
+            setFormData((prev) => ({
+              ...prev,
+              name: prev.name || suggestedTitle,
+              category: aiResult.category,
+              color_hex: colorResult.hex,
+              color_name: colorResult.name,
+            }));
+          } else {
+            console.warn("Classification API returned non-OK status:", data);
+            setAiDetection(null);
+            setErrorMessage(data?.detail || "AI auto-detection could not classify this image. Please select category manually.");
+            const suggestedTitle = colorResult.name ? `${colorResult.name} Garment` : "";
+            setFormData((prev) => ({
+              ...prev,
+              name: prev.name || suggestedTitle,
+              color_hex: colorResult.hex,
+              color_name: colorResult.name,
+            }));
+          }
+        } catch (err) {
+          console.warn("Classification proxy request failed:", err);
+          setAiDetection(null);
+          setErrorMessage("AI classification service is temporarily unreachable. Please select category manually.");
+          const suggestedTitle = colorResult.name ? `${colorResult.name} Garment` : "";
+          setFormData((prev) => ({
+            ...prev,
+            name: prev.name || suggestedTitle,
+            color_hex: colorResult.hex,
+            color_name: colorResult.name,
+          }));
+        } finally {
+          setIsAnalyzing(false);
+        }
       };
       tempImg.src = dataUrl;
     };

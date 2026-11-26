@@ -4,7 +4,7 @@ from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import init_db
-from app.routers import auth, wardrobe, outfits, weather
+from app.routers import auth, wardrobe, outfits, weather, classify
 
 # Configure logging
 logging.basicConfig(
@@ -51,6 +51,7 @@ app.include_router(auth.router)
 app.include_router(wardrobe.router)
 app.include_router(outfits.router)
 app.include_router(weather.router)
+app.include_router(classify.router)
 
 @app.get("/", tags=["Root"])
 async def root():

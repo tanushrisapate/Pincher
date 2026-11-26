@@ -1,0 +1,87 @@
+{
+  "verification_result": "PASS",
+  "checkpoint_path": "c:/Users/ASUS/Desktop/PIncher/models/checkpoints_4class/best_model.pth",
+  "onnx_model_path": "c:/Users/ASUS/Desktop/PIncher/models/exports/pincher_4class_small_v1.onnx",
+  "architecture": "MobileNetV3-Small",
+  "total_parameters": 1075748,
+  "classes": [
+    "bottoms",
+    "dresses",
+    "outerwear",
+    "tops"
+  ],
+  "class_to_idx": {
+    "bottoms": 0,
+    "dresses": 1,
+    "outerwear": 2,
+    "tops": 3
+  },
+  "input_tensor": {
+    "name": "input",
+    "shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "dtype": "float32"
+  },
+  "output_tensor": {
+    "name": "output",
+    "shape": [
+      1,
+      4
+    ],
+    "dtype": "float32"
+  },
+  "onnx_opset": 9223372036854775807,
+  "execution_provider": "CPUExecutionProvider",
+  "library_versions": {
+    "torch": "2.14.0+cpu",
+    "torchvision": "0.29.0+cpu",
+    "onnx": "1.30.0",
+    "onnxruntime": "1.30.0"
+  },
+  "preprocessing_specification": {
+    "color_space": "RGB",
+    "resolution": [
+      224,
+      224
+    ],
+    "letterboxing": "Aspect-ratio-preserving square letterbox with neutral gray [128, 128, 128]",
+    "pixel_scale": "[0, 1]",
+    "normalization_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "normalization_std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "validation_dataset": {
+    "split": "val",
+    "total_available_in_split": 1000,
+    "sampled_count": 200,
+    "seed": 42,
+    "sampling_method": "Stratified deterministic (50 samples per class across bottoms, dresses, outerwear, tops)"
+  },
+  "equivalence_metrics": {
+    "max_absolute_logit_difference": 3.910064697265625e-05,
+    "mean_absolute_logit_difference": 6.397287361323833e-06,
+    "numerical_tolerance": 0.0001,
+    "prediction_agreement_count": 200,
+    "prediction_agreement_percentage": 100.0,
+    "mismatch_count": 0,
+    "mismatched_examples": []
+  },
+  "safety_checks": {
+    "production_onnx_untouched": true,
+    "checkpoint_untouched": true,
+    "test_set_unaccessed": true,
+    "frontend_untouched": true,
+    "backend_untouched": true
+  }
+}
