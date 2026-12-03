@@ -20,31 +20,26 @@
 
 ## 📖 Overview
 
-**Pincher** is a luxury wardrobe intelligence platform designed to eliminate daily decision fatigue. Unlike generic generative fashion tools that hallucinate unattainable clothes, **Pincher recommends outfits synthesized 100% from your real uploaded wardrobe items**, attuned to **live climate conditions**, **fashion color harmony rules**, and **day-of-week style profiles**.
+**Pincher** is a luxury wardrobe intelligence platform designed to eliminate daily decision fatigue. Unlike generic generative fashion tools that hallucinate unattainable clothes, **Pincher recommends outfits synthesized 100% from your real uploaded wardrobe items**, styled by **Google Gemini (`google-genai`) Structured Outputs** with a deterministic **rule-based fallback**, attuned to **live climate conditions**, **fashion color harmony rules**, and **occasion/vibe prompts**.
 
-Built with a curated **Balanced Gold luxury design system** (`#B8860B`, `#D4AF37`, `#FAFAF9`), Pincher features a client-side **DeepFashion2 4-class ONNX inference engine**, precision **CIELAB color extraction**, a high-performance **FastAPI backend**, and **PostgreSQL 17** persistence.
+Built on an editorial **#FAF9F6 off-white lookbook canvas** with **Balanced Gold** accents (`#B8860B`, `#D4AF37`), Pincher features a **DeepFashion2 4-class ONNX inference engine**, precision **dominant color extraction**, a **FastAPI backend**, and **PostgreSQL 17** persistence.
 
 ---
 
 ## 💎 Key Features
 
-### 1. 100% Wardrobe-Grounded Outfit Recommendation Engine
-* **No Fake/Hallucinated Clothes**: Generates combinations composed strictly of pieces you actually own.
-* **Multi-Tier Outfit Scoring**:
-  * **Color Harmony (50%)**: Evaluates Complementary, Monochromatic, Analogous, and Neutral Accent palettes in HSL/RGB space.
-  * **Weather Suitability (30%)**: Adapts to real-time temperature, wind, and precipitation probability (&lt;18°C enforces warm outerwear/knits and excludes shorts).
-  * **Style Persona & Day Planning (20%)**: Tunes recommendations to your aesthetic (*Classic, Minimalist, Streetwear, Formal*) and daily routine (*Monday Focus $1.3\times$, Sunday Reset $0.5\times$).
-* **AI Styling Rationale**: Delivers human-readable styling explanations with weather badges.
+### 1. Gemini AI Stylist & 100% Wardrobe-Grounded Outfits
+* **Gemini Structured Outputs (`google-genai`)**: Generates 2–3 curated outfits (`outfit_name`, `stylist_note`, and validated `item_ids`) strictly grounded in your PostgreSQL `wardrobe_items` using `gemini-3.5-flash-lite` / `gemini-2.5-flash`.
+* **Automatic Rule-Based Fallback**: If `GEMINI_API_KEY` is missing, times out, or errors, `/api/outfits/recommend` seamlessly falls back to the multi-tier rule-based engine:
+  * **Color Harmony**: Evaluates Complementary, Monochromatic, Analogous, and Neutral Accent palettes in HSL/RGB space.
+  * **Weather Suitability**: Adapts to live temperature, wind, and precipitation (`<18°C` enforces warm outerwear/knits and excludes shorts/sandals).
+  * **Occasion & Day Planning**: Supports custom occasion/vibe prompts, quick chips (*College, Office, Casual, Party, Rainy Day*), and day-of-week style profiles.
+* **Visual Lookbook Collage Cards**: Pairs real garment images in `3:4` `object-contain` frames with `outfit_name`, `stylist_note` callouts, `AI Stylist · Gemini` / `Smart Match` badges, pulsing skeleton loaders, and one-click look saving.
 
 ### 2. 📸 DeepFashion2 4-Class AI Vision Engine
-* **Client-Side ONNX Web Inference**: Zero-GPU server overhead. Runs a validated MobileNetV3-Small model inside the browser via WebAssembly (`pincher_4class_small_v1_web.onnx`).
-* **Strict 4-Category Taxonomy**:
-  * `0`: **Bottoms**
-  * `1`: **Dresses**
-  * `2`: **Outerwear**
-  * `3`: **Tops**
-* **Proven Performance**: 81.50% held-out test accuracy, 81.42% Macro-F1 on DeepFashion2 benchmark.
-* **Zero Fake Data**: The entire overview and wardrobe system is strictly driven by live database records and real user uploads.
+* **4-Category Taxonomy**: `0: bottoms`, `1: dresses`, `2: outerwear`, `3: tops` via validated MobileNetV3-Small ONNX (`pincher_4class_small_v1.onnx` on FastAPI `/api/classify` + self-contained `pincher_4class_small_v1_web.onnx` in `frontend/public/models/`).
+* **Proven Performance**: 81.50% held-out test accuracy, 81.42% Macro-F1 on DeepFashion2 benchmark, and 100% PyTorch-to-ONNX prediction parity.
+* **Lookbook Wardrobe Grid**: Filter pills (`All`, `Tops`, `Bottoms`, `Outerwear`, `Dresses`) with live item counts, `3:4` image frames, dominant color swatch dots, and search.
 
 ### 3. 🎨 Precision Dominant Color Extraction
 * **Background Masking**: Isolates the garment region and eliminates studio backdrops and neutral floor noise.
@@ -67,25 +62,21 @@ Built with a curated **Balanced Gold luxury design system** (`#B8860B`, `#D4AF37
 
 ```mermaid
 graph TD
-    User([User Device / Browser]) -->|HTTPS / Next.js 15| Frontend[Frontend UI & ONNX Web Engine :3000]
-    Frontend -->|Client-Side Inference| ONNX[4-Class MobileNetV3 ONNX Web Model]
-    Frontend -->|Color Analysis| ColorEngine[Precision Luminance & CIELAB Extractor]
+    User([User Device / Browser]) -->|HTTPS / Next.js 15| Frontend[Lookbook UI & Weather Pill :3000]
+    Frontend -->|Color Analysis| ColorEngine[Canvas Dominant Color Extractor]
     
     Frontend -->|BFF API Proxy| APIRoutes[Next.js API Route Handlers]
-    APIRoutes -->|Direct Wardrobe CRUD| DB[(PostgreSQL 17 Database)]
-    APIRoutes -->|Forward Recommend Calls| Backend[FastAPI Intelligence Engine :8000]
+    APIRoutes -->|Direct Wardrobe & Profile CRUD| DB[(PostgreSQL 17 Database)]
+    APIRoutes -->|Forward Classify / Outfits / Weather| Backend[FastAPI Intelligence Engine :8000]
     
-    Backend -->|Auth Router| Security[Bcrypt + PyJWT Security Layer]
-    Backend -->|Wardrobe Service| WardrobeService[Wardrobe Query Service]
-    Backend -->|Outfits Router| Recommender[Multi-Constraint Recommendation Engine]
+    Backend -->|Classify Router| Classifier[ONNX Runtime CPU 4-Class Classifier]
+    Backend -->|Outfits Router| AIStylist[Gemini AI Stylist via google-genai]
+    AIStylist -->|Fallback on Missing Key / Error| Recommender[Rule-Based Outfit Recommender]
     Backend -->|Weather Router| WeatherAPI[Open-Meteo Live API + OSM Geocoding]
     
-    Recommender --> WardrobeService
-    WardrobeService --> DB
-    Security --> DB
+    AIStylist --> DB
+    Recommender --> DB
 ```
-
-> **Interactive Architecture Diagram**: View the complete interactive specification in [`pincher_architecture.html`](pincher_architecture.html).
 
 ---
 
@@ -93,12 +84,12 @@ graph TD
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | [Next.js 15](https://nextjs.org/) (App Router), React 19, [Tailwind CSS](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/), Lucide Icons |
-| **Machine Learning** | [ONNX Runtime Web](https://onnxruntime.ai/), PyTorch, MobileNetV3-Small (DeepFashion2 Dataset) |
+| **Frontend** | [Next.js 15](https://nextjs.org/) (App Router), React 19, [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/), Lucide Icons |
+| **AI Stylist & ML** | [Google Gemini (`google-genai`)](https://ai.google.dev/) Structured Outputs, [ONNX Runtime](https://onnxruntime.ai/), PyTorch, MobileNetV3-Small (DeepFashion2) |
 | **Backend API** | [FastAPI](https://fastapi.tiangolo.com/), Python 3.13, Uvicorn, Pydantic v2, HTTPX |
 | **Database** | [PostgreSQL 17](https://www.postgresql.org/), `pg` Node driver & `psycopg2` Python connection pooling |
-| **Authentication** | JSON Web Tokens (`PyJWT`), Bcrypt password hashing, Demo user support |
-| **External APIs** | [Open-Meteo Weather API](https://open-meteo.com/), OpenStreetMap Nominatim Reverse Geocoding |
+| **Authentication** | JSON Web Tokens (`PyJWT` / `jsonwebtoken`), Bcrypt password hashing, Built-in Demo User (`Tani`) |
+| **External APIs** | [Open-Meteo Weather & Geocoding API](https://open-meteo.com/), OpenStreetMap Nominatim Reverse Geocoding |
 
 ---
 
@@ -121,7 +112,7 @@ cd Pincher
 
 ### 2. Configure Environment Variables
 
-Create `.env` in `backend/`:
+Create `.env` in `backend/` (see `backend/.env.example`):
 ```env
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/pincher_db
 PGHOST=localhost
@@ -129,7 +120,10 @@ PGPORT=5432
 PGUSER=postgres
 PGPASSWORD=YOUR_PASSWORD
 PGDATABASE=pincher_db
+REVERSE_GEOCODER_URL=https://nominatim.openstreetmap.org/reverse
 JWT_SECRET=your_super_secure_jwt_secret_key_2026
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
 CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 DEBUG=True
 PORT=8000
@@ -174,9 +168,16 @@ npm run dev
 
 ---
 
-### 5. Automated Verification & Stress Testing
+### 5. Automated Testing & Verification
 
-Run the automated test suite to verify the end-to-end 100-image upload and recommendation workflow:
+Run the backend unit/integration tests and frontend lint/build checks:
+```powershell
+pytest tests/test_ai_stylist.py tests/test_backend_classifier.py
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+You can also run the Playwright end-to-end verification and 100-image upload stress tests (with both servers running):
 ```powershell
 python scripts/verify_cleanup_and_inference.py
 python scripts/run_stress_test_100.py
@@ -192,7 +193,8 @@ python scripts/run_stress_test_100.py
 * `GET  /api/auth/me` — Retrieve currently logged-in user profile
 * `POST /api/auth/logout` — Clear session cookie
 
-### 👗 Wardrobe Catalog
+### 👗 Wardrobe Catalog & Classification
+* `POST   /api/classify` — Predict clothing category (`tops`, `bottoms`, `dresses`, `outerwear`) from an uploaded garment image
 * `GET    /api/wardrobe` — List user's wardrobe items with category (`tops`, `bottoms`, `dresses`, `outerwear`) & search filters
 * `POST   /api/wardrobe` — Digitize and store a new wardrobe piece
 * `GET    /api/wardrobe/{id}` — Fetch details for a specific item
@@ -200,7 +202,7 @@ python scripts/run_stress_test_100.py
 * `DELETE /api/wardrobe/{id}` — Remove item from wardrobe
 
 ### 🪄 AI Outfit Recommendations
-* `POST   /api/outfits/recommend` — Generate weather, day-of-week & occasion attuned looks from real pieces
+* `POST   /api/outfits/recommend` — Generate 2–3 Gemini AI Stylist looks (`outfit_name`, `stylist_note`, validated `item_ids`) from real pieces using occasion/prompt + weather, with automatic rule-based fallback
 * `POST   /api/outfits/save` — Save outfit combination to personal lookbook
 * `GET    /api/outfits/saved` — Retrieve all saved outfits with full item details
 * `DELETE /api/outfits/{id}` — Delete outfit from saved lookbook
@@ -217,10 +219,11 @@ python scripts/run_stress_test_100.py
 | Token | Hex Value | Role |
 |---|---|---|
 | **Primary Gold** | `#B8860B` | Primary CTAs, active highlights, key brand accents |
-| **Champagne Accent** | `#D4AF37` | Secondary buttons, gradient transitions, badge borders |
-| **Dark Gold** | `#8C6212` | Hover states, text emphasis, high-contrast badges |
-| **Obsidian Black** | `#1C1917` / `#111111` | Primary text, executive cards, rich dark panels |
-| **Luxury Background** | `#FAFAF9` / `#FAF8F5` | Ambient canvas, card containers, subtle borders |
+| **Champagne Accent** | `#D4AF37` | Hover highlights, gradient transitions, badge borders |
+| **Dark Gold** | `#8C6212` | Text emphasis, high-contrast badges |
+| **Obsidian Black** | `#1C1917` / `#111111` | Primary text, active filter pills, high-contrast headers |
+| **Lookbook Canvas** | `#FAF9F6` | Off-white ambient background and garment frames |
+| **Crisp Card & Border** | `#FFFFFF` / `#EAE7E0` | Elevated lookbook cards and subtle hairline borders |
 
 ---
 
