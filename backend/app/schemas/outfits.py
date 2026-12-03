@@ -5,9 +5,12 @@ from app.schemas.wardrobe import WardrobeItemResponse
 
 class OutfitRecommendationRequest(BaseModel):
     occasion: Optional[str] = "daily"
+    prompt: Optional[str] = None
     day_of_week: Optional[str] = None
-    temperature: float
-    weather_condition: str
+    temperature: Optional[float] = None
+    weather_condition: Optional[str] = None
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
     preferred_color: Optional[str] = None
     avoid_color: Optional[str] = None
     persona: Optional[str] = None
@@ -24,6 +27,7 @@ class RecommendedOutfit(BaseModel):
     id: str
     packet_number: int = 1
     title: str
+    outfit_name: Optional[str] = None
     day_of_week: Optional[str] = None
     occasion: str = "casual"
     top: Optional[WardrobeItemResponse] = None
@@ -34,14 +38,18 @@ class RecommendedOutfit(BaseModel):
     dress: Optional[WardrobeItemResponse] = None
     scores: OutfitScoreDetails
     explanation: str
+    stylist_note: Optional[str] = None
     weather_badge: str
     harmony_tag: str
     weather_rules_applied: List[str] = []
+    ai_powered: bool = False
+    source: str = "rule-based"
 
 class OutfitRecommendationResponse(BaseModel):
     success: bool
     weather_context: Dict[str, Any]
     total_packets: int = 0
+    engine: str = "rule-based"
     recommendations: List[RecommendedOutfit]
 
 class OutfitSaveRequest(BaseModel):

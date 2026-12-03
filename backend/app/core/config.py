@@ -1,5 +1,5 @@
 import os
-from typing import List
+from typing import List, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     PGPASSWORD: str = "Tanu2920#"
     PGDATABASE: str = "pincher_db"
     REVERSE_GEOCODER_URL: str = "https://nominatim.openstreetmap.org/reverse"
+
+    # AI Stylist (Google Gemini)
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
 
     # Security
     JWT_SECRET: str = "pincher_super_secure_jwt_secret_key_2026_change_in_production"

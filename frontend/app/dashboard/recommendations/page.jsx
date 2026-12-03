@@ -15,9 +15,9 @@ import {
   CloudRain,
   ChevronDown,
   ChevronUp,
-  ChevronRight,
-  ArrowRight,
-  Upload
+  Upload,
+  Shirt,
+  Search
 } from "lucide-react";
 
 const WEEKDAYS = [
@@ -46,16 +46,42 @@ const WEATHER_PRESETS = [
   { label: "Summer", temp: 32, cond: "Sunny", icon: Flame },
 ];
 
+const VIBE_CHIPS = [
+  "College",
+  "Office",
+  "Casual",
+  "Party",
+  "Rainy Day",
+];
+
+function getOutfitPieces(outfit) {
+  if (!outfit) return [];
+  const pieces = [];
+  if (outfit.top) pieces.push({ slot: "Top", item: outfit.top });
+  if (outfit.bottom) pieces.push({ slot: "Bottom", item: outfit.bottom });
+  if (outfit.dress) pieces.push({ slot: "Dress", item: outfit.dress });
+  if (outfit.outerwear) pieces.push({ slot: "Outerwear", item: outfit.outerwear });
+  if (outfit.shoes) pieces.push({ slot: "Shoes", item: outfit.shoes });
+  if (Array.isArray(outfit.accessories)) {
+    outfit.accessories.forEach((acc, idx) => {
+      if (acc) pieces.push({ slot: idx === 0 ? "Accessory" : `Accessory ${idx + 1}`, item: acc });
+    });
+  }
+  return pieces;
+}
+
 export default function RecommendationsPage() {
   const { user } = useAuth();
-  const { weather, status: liveWeatherStatus, message: liveWeatherMessage, refresh: refreshWeather } = useWeather();
+  const { weather, coordinates, status: liveWeatherStatus, message: liveWeatherMessage, refresh: refreshWeather } = useWeather();
   const [selectedDay, setSelectedDay] = useState(
     new Date().toLocaleDateString("en-US", { weekday: "long" }).toLowerCase()
   );
   const [occasion, setOccasion] = useState("casual");
+  const [stylePrompt, setStylePrompt] = useState("");
   const [temperature, setTemperature] = useState(null);
   const [weatherCondition, setWeatherCondition] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
+  const [, setActiveEngine] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [savedOutfitIds, setSavedOutfitIds] = useState(new Set());
@@ -116,7 +142,8 @@ export default function RecommendationsPage() {
     targetTemp = temperature,
     dayKey = selectedDay,
     cond = weatherCondition,
-    prefs = userPrefs
+    prefs = userPrefs,
+    customPrompt = stylePrompt
   ) => {
     if (targetTemp === null || targetTemp === undefined || !Number.isFinite(Number(targetTemp)) || !cond) return;
     setIsLoading(true);
@@ -124,6 +151,7 @@ export default function RecommendationsPage() {
     try {
       const preferredColor = prefs?.favoriteColors?.[0] || null;
       const avoidColor = prefs?.avoidColors?.[0] || null;
+      const trimmedPrompt = (customPrompt || "").trim();
 
       const res = await fetch("/api/outfits/recommend", {
         method: "POST",
@@ -131,9 +159,12 @@ export default function RecommendationsPage() {
         credentials: "include",
         body: JSON.stringify({
           occasion: selectedOccasion,
+          prompt: trimmedPrompt || undefined,
           day_of_week: dayKey,
           temperature: targetTemp,
           weather_condition: cond,
+          latitude: coordinates?.latitude ?? undefined,
+          longitude: coordinates?.longitude ?? undefined,
           preferred_color: preferredColor,
           avoid_color: avoidColor,
           persona: user?.persona || (prefs?.selectedStyles?.[0]?.toLowerCase()) || "classic",
@@ -145,6 +176,7 @@ export default function RecommendationsPage() {
       if (res.ok) {
         const data = await res.json();
         setRecommendations(data.recommendations || []);
+        setActiveEngine(data.engine || null);
       } else {
         let items = cachedItems.length > 0 ? cachedItems : (await (await fetch("/api/wardrobe")).json()).items || [];
         const isColdClimate = targetTemp < 18.0;
@@ -194,27 +226,33 @@ export default function RecommendationsPage() {
               const pairOuterwear = isColdClimate ? (outerwear[tIdx % Math.max(1, outerwear.length)] || null) : null;
               const pairDress = dresses.length > 0 ? dresses[(tIdx + bIdx) % dresses.length] : null;
 
+              const fallbackName = `${OCCASIONS.find((o) => o.id === selectedOccasion)?.label || "Daily"} Outfit`;
+              const fallbackNote = `Coordinated look attuned to ${Math.round(targetTemp)}°C ${cond}`;
               generated.push({
                 id: `packet-gen-${tIdx}-${bIdx}`,
-                title: `${OCCASIONS.find((o) => o.id === selectedOccasion)?.label || "Daily"} Outfit`,
+                title: fallbackName,
+                outfit_name: fallbackName,
                 top,
                 bottom,
                 outerwear: pairOuterwear,
                 dress: pairDress,
-                explanation: `Coordinated look attuned to ${Math.round(targetTemp)}°C ${cond}`,
+                explanation: fallbackNote,
+                stylist_note: fallbackNote,
+                ai_powered: false,
               });
             }
           });
         });
 
         setRecommendations(generated);
+        setActiveEngine("client-fallback");
       }
     } catch (err) {
       console.warn("Recommendation engine fallback:", err);
     } finally {
       setIsLoading(false);
     }
-  }, [occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition, userPrefs, user?.persona]);
+  }, [occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition, userPrefs, user?.persona, stylePrompt, coordinates]);
 
   // Seed the stylist with observed conditions once both the profile/wardrobe
   // context and the shared browser-location weather request are ready.
@@ -263,13 +301,13 @@ export default function RecommendationsPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          title: outfit.title,
+          title: outfit.outfit_name || outfit.title,
           top_item_id: outfit.top?.id || null,
           bottom_item_id: outfit.bottom?.id || null,
           outerwear_item_id: outfit.outerwear?.id || null,
           occasion: occasion,
-          harmony_score: 92.0,
-          explanation: outfit.explanation || "Saved from AI Stylist",
+          harmony_score: outfit.scores?.color_harmony || 92.0,
+          explanation: outfit.stylist_note || outfit.explanation || "Saved from AI Stylist",
         }),
       });
 
@@ -281,417 +319,446 @@ export default function RecommendationsPage() {
     }
   };
 
-  const currentOutfit = recommendations[selectedIndex] || null;
-  const otherOptions = recommendations.filter((_, idx) => idx !== selectedIndex);
+  const needsMoreClothes = contextReady && wardrobeCount < 2;
 
   return (
-    <div className="space-y-5 pb-8">
-      {/* 1. Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
-          AI Stylist
-        </h1>
-        <p className="text-xs sm:text-sm text-[#737373] mt-1">
-          Get an outfit from your clothes based on your day, occasion and weather.
-        </p>
-      </div>
-
-      {/* 2. Main Selector Box */}
-      <div className="bg-white border border-[#EEEEEE] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
-        {/* 1. What are you dressing for? */}
+    <div className="space-y-6 pb-12">
+      {/* 1. Editorial Lookbook Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold text-[#111111] block mb-2.5">
-            1. What are you dressing for?
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#8C6212] mb-1">
+            <Sparkles size={12} className="text-[#B8860B]" /> Curated Lookbook
           </span>
-          <div className="flex flex-wrap gap-2">
-            {OCCASIONS.map((occ) => {
-              const isSelected = occasion === occ.id;
-              return (
-                <button
-                  key={occ.id}
-                  onClick={() => {
-                    setOccasion(occ.id);
-                    fetchRecommendations(occ.id, wardrobeItemsCache, temperature, selectedDay, weatherCondition);
-                  }}
-                  className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors ${
-                    isSelected
-                      ? "bg-[#FDFBF7] text-[#A86E18] border border-[#A86E18] font-semibold"
-                      : "bg-white text-[#525252] border border-[#E5E5E5] hover:border-stone-300"
-                  }`}
-                >
-                  {occ.label}
-                </button>
-              );
-            })}
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-[#1C1917]">
+            AI Stylist
+          </h1>
+          <p className="text-xs sm:text-sm text-[#78716C] mt-1">
+            Visual outfit collages styled from your own garments, tailored to today&apos;s climate and occasion.
+          </p>
         </div>
 
-        {/* 2. When? */}
-        <div>
-          <span className="text-xs font-bold text-[#111111] block mb-2.5">
-            2. When?
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {WEEKDAYS.map((day) => {
-              const isSelected = selectedDay === day.id;
-              return (
-                <button
-                  key={day.id}
-                  onClick={() => {
-                    setSelectedDay(day.id);
-                    fetchRecommendations(occasion, wardrobeItemsCache, temperature, day.id, weatherCondition);
-                  }}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    isSelected
-                      ? "bg-[#FDFBF7] text-[#A86E18] border border-[#A86E18] font-semibold"
-                      : "bg-white text-[#525252] border border-[#E5E5E5] hover:border-stone-300"
-                  }`}
-                >
-                  {day.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 3. Weather */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#111111]">
-              3. Weather
-            </span>
-            <button
-              onClick={() => setShowAdvancedWeather(!showAdvancedWeather)}
-              className="text-xs text-[#A86E18] hover:underline flex items-center gap-0.5 font-medium"
-            >
-              <span>Advanced</span>
-              {showAdvancedWeather ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-            </button>
-          </div>
-
-          {/* Weather Status Row */}
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-base" aria-hidden="true">{weather && !manualWeatherSelected ? weather.icon : "🌡️"}</span>
-            {temperature !== null && weatherCondition ? (
-              <>
-                <span className="text-xs font-bold text-[#111111]">
-                  {Math.round(temperature)}°C
-                </span>
-                <span className="text-xs text-[#737373]">
-                  {weatherCondition}{manualWeatherSelected ? " · Manual scenario" : ""}
-                </span>
-              </>
-            ) : (
-              <span className="text-xs text-[#737373]">
-                {liveWeatherStatus.startsWith("loading") ? liveWeatherMessage : "Weather unavailable · choose a preset or retry"}
-              </span>
-            )}
-            {weather && manualWeatherSelected && (
-              <button
-                type="button"
-                onClick={() => {
-                  setManualWeatherSelected(false);
-                  setTemperature(weather.temperature);
-                  setWeatherCondition(weather.condition);
-                  lastAutoWeatherKey.current = `${weather.observed_at || ""}:${weather.temperature}:${weather.condition}`;
-                  fetchRecommendations(occasion, wardrobeItemsCache, weather.temperature, selectedDay, weather.condition);
-                }}
-                className="ml-1 text-[11px] text-[#A86E18] hover:underline"
-              >
-                Use local weather
-              </button>
-            )}
-            {!weather && !liveWeatherStatus.startsWith("loading") && (
-              <button type="button" onClick={refreshWeather} className="ml-1 text-[11px] text-[#A86E18] hover:underline">
-                Retry
-              </button>
-            )}
-            <button
-              onClick={() => setShowAdvancedWeather(!showAdvancedWeather)}
-              className="ml-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border border-[#E5E5E5] text-[11px] text-[#525252] hover:bg-stone-50 transition-colors"
-            >
-              <span>✎ Change</span>
-            </button>
-          </div>
-
-          {weather && (
-            <p className="text-[10px] text-[#A8A29E] mb-3">
-              {weather.locality || weather.city || "Local area"}
-              {weather.region ? `, ${weather.region}` : ""}
-              {" · Weather by "}
-              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo</a>
-              {" · Location "}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
-                {weather.location_attribution || "© OpenStreetMap contributors"}
-              </a>
-            </p>
-          )}
-
-          {/* Weather Presets */}
-          <div className="flex flex-wrap gap-2">
-            {WEATHER_PRESETS.map((preset) => {
-              const Icon = preset.icon;
-              const isActive = manualWeatherSelected && Math.round(temperature) === preset.temp;
-              return (
-                <button
-                  key={preset.label}
-                  onClick={() => {
-                    setManualWeatherSelected(true);
-                    setTemperature(preset.temp);
-                    setWeatherCondition(preset.cond);
-                    fetchRecommendations(occasion, wardrobeItemsCache, preset.temp, selectedDay, preset.cond);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
-                    isActive
-                      ? "bg-[#FDFBF7] text-[#A86E18] border border-[#A86E18] font-semibold"
-                      : "bg-white text-[#525252] border border-[#E5E5E5] hover:border-stone-300"
-                  }`}
-                >
-                  <Icon size={12} className={isActive ? "text-[#A86E18]" : "text-[#737373]"} />
-                  <span>{preset.label}</span>
-                  <span className="text-[10px] text-[#A8A29E]">({preset.temp}°C)</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Collapsible Advanced Climate Slider */}
-          {showAdvancedWeather && (
-            <div className="mt-3 pt-3 border-t border-stone-100 flex items-center gap-3">
-              <span className="text-xs text-stone-600 shrink-0">Custom Temp:</span>
-              <input
-                type="range"
-                min="-5"
-                max="40"
-                value={temperature ?? (weather ? weather.temperature : 20)}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  setManualWeatherSelected(true);
-                  setTemperature(val);
-                  const customCondition = weatherCondition || "Custom";
-                  setWeatherCondition(customCondition);
-                  fetchRecommendations(occasion, wardrobeItemsCache, val, selectedDay, customCondition);
-                }}
-                className="w-36 accent-[#A86E18]"
-              />
-              <span className="text-xs font-bold text-stone-800">{temperature === null ? "—" : `${Math.round(temperature)}°C`}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Generate Outfit Button */}
-        <div className="pt-2 text-center">
+        {recommendations.length > 0 && !needsMoreClothes && (
           <button
             onClick={() => fetchRecommendations(occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition)}
-            disabled={isLoading || wardrobeCount === 0 || temperature === null || !weatherCondition}
-            className="w-full max-w-sm mx-auto bg-[#A86E18] hover:bg-[#925f14] text-white px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-2xs disabled:opacity-50"
+            disabled={isLoading || temperature === null || !weatherCondition}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#EAE7E0] text-xs font-semibold text-[#1C1917] hover:border-[#B8860B] transition-colors shadow-2xs self-start sm:self-auto disabled:opacity-40"
           >
-            <Sparkles size={14} className={isLoading ? "animate-spin" : ""} />
-            <span>Generate Outfit</span>
+            <RefreshCw size={13} className={isLoading ? "animate-spin text-[#B8860B]" : "text-[#B8860B]"} />
+            <span>Regenerate Looks</span>
           </button>
-        </div>
+        )}
       </div>
 
-      {/* 3. Your Recommended Outfit Card */}
-      <div className="bg-white border border-[#EEEEEE] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-bold text-[#111111]">
-              Your Recommended Outfit
-            </h2>
-            <p className="text-xs text-[#737373] mt-0.5">
-              Based on your wardrobe, weather and occasion.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => currentOutfit && handleSaveOutfit(currentOutfit)}
-              disabled={savedOutfitIds.has(currentOutfit?.id) || saveLoadingId === currentOutfit?.id}
-              className="w-8 h-8 rounded-lg border border-[#E5E5E5] flex items-center justify-center text-[#525252] hover:bg-stone-50 transition-colors"
-              title="Save Outfit"
-            >
-              {savedOutfitIds.has(currentOutfit?.id) ? (
-                <Check size={14} className="text-emerald-600" />
-              ) : (
-                <Bookmark size={14} />
-              )}
-            </button>
+      {/* 2. Prominent Occasion & Climate Control Card */}
+      <div className="bg-white border border-[#EAE7E0] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+        {/* Prominent Occasion Input Bar + Quick-Select Chips */}
+        <div>
+          <label htmlFor="stylist-vibe-input" className="text-xs font-bold text-[#1C1917] block mb-2">
+            Where are you headed?
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A8A29E]" />
+              <input
+                id="stylist-vibe-input"
+                type="text"
+                value={stylePrompt}
+                onChange={(e) => setStylePrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isLoading && wardrobeCount >= 2 && temperature !== null && weatherCondition) {
+                    e.preventDefault();
+                    fetchRecommendations(occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition, userPrefs, stylePrompt);
+                  }
+                }}
+                placeholder="Describe an occasion or vibe (e.g. College, Office, Casual, Party, Rainy Day...)"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#FAF9F6] border border-[#EAE7E0] rounded-xl text-xs sm:text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:ring-2 focus:ring-[#B8860B]/30 focus:border-[#B8860B] transition-all"
+              />
+            </div>
 
             <button
               onClick={() => fetchRecommendations(occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E5E5] text-xs font-semibold text-[#525252] hover:bg-stone-50 transition-colors"
+              disabled={isLoading || wardrobeCount < 2 || temperature === null || !weatherCondition}
+              className="bg-[#B8860B] hover:bg-[#8C6212] text-white px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-2xs shrink-0 disabled:opacity-50"
             >
-              <RefreshCw size={12} className={isLoading ? "animate-spin" : ""} />
-              <span>Regenerate</span>
+              <Sparkles size={14} className={isLoading ? "animate-spin" : ""} />
+              <span>{isLoading ? "Styling..." : "Generate Outfits"}</span>
             </button>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className="text-[11px] text-[#78716C] font-medium">Quick vibes:</span>
+            {VIBE_CHIPS.map((chip) => {
+              const isSelected = stylePrompt.trim().toLowerCase() === chip.toLowerCase();
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => {
+                    const nextPrompt = isSelected ? "" : chip;
+                    setStylePrompt(nextPrompt);
+                    if (wardrobeCount >= 2) {
+                      fetchRecommendations(occasion, wardrobeItemsCache, temperature, selectedDay, weatherCondition, userPrefs, nextPrompt);
+                    }
+                  }}
+                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition-all ${
+                    isSelected
+                      ? "bg-[#1C1917] text-white shadow-2xs"
+                      : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0] hover:border-[#B8860B] hover:text-[#1C1917]"
+                  }`}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Outfit Grid + Right Details */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:items-center justify-between">
-          {/* Left: 2x3 Grid of 6 items */}
-          <div className="grid grid-cols-3 gap-3 flex-1 max-w-md">
-            {/* 1. Top */}
+        <div className="border-t border-[#F2EFE9] pt-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Occasion & Day */}
+          <div className="space-y-4">
             <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.top?.image_url || "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=400"}
-                  alt="Top"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Top
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#78716C] block mb-2">
+                Dress Code
               </span>
+              <div className="flex flex-wrap gap-1.5">
+                {OCCASIONS.map((occ) => {
+                  const isSelected = occasion === occ.id;
+                  return (
+                    <button
+                      key={occ.id}
+                      onClick={() => {
+                        setOccasion(occ.id);
+                        if (wardrobeCount >= 2) {
+                          fetchRecommendations(occ.id, wardrobeItemsCache, temperature, selectedDay, weatherCondition);
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        isSelected
+                          ? "bg-[#FDFBF7] text-[#8C6212] border border-[#B8860B] font-semibold"
+                          : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0] hover:border-stone-300"
+                      }`}
+                    >
+                      {occ.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* 2. Bottom */}
             <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.bottom?.image_url || "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=400"}
-                  alt="Bottom"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Bottom
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#78716C] block mb-2">
+                Day Profile
               </span>
-            </div>
-
-            {/* 3. Outerwear */}
-            <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.outerwear?.image_url || "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=400"}
-                  alt="Outerwear"
-                  className="max-h-full max-w-full object-contain"
-                />
+              <div className="flex flex-wrap gap-1.5">
+                {WEEKDAYS.map((day) => {
+                  const isSelected = selectedDay === day.id;
+                  return (
+                    <button
+                      key={day.id}
+                      onClick={() => {
+                        setSelectedDay(day.id);
+                        if (wardrobeCount >= 2) {
+                          fetchRecommendations(occasion, wardrobeItemsCache, temperature, day.id, weatherCondition);
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        isSelected
+                          ? "bg-[#FDFBF7] text-[#8C6212] border border-[#B8860B] font-semibold"
+                          : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0] hover:border-stone-300"
+                      }`}
+                    >
+                      {day.label}
+                    </button>
+                  );
+                })}
               </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Outerwear
-              </span>
-            </div>
-
-            {/* 4. Dress / Layer */}
-            <div>
-              <div className="aspect-square rounded-xl bg-[#F6F6F5] p-2 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/60">
-                <img
-                  src={currentOutfit?.dress?.image_url || "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"}
-                  alt="Dress"
-                  className="max-h-full max-w-full object-contain"
-                />
-              </div>
-              <span className="text-[10px] text-[#737373] text-center block mt-1">
-                Dress
-              </span>
             </div>
           </div>
 
-          {/* Right Column: Details & Checkmarks */}
-          <div className="lg:w-72 shrink-0">
-            <h3 className="text-base font-bold text-[#111111]">
-              Smart & Comfortable
-            </h3>
-            <p className="text-xs text-[#737373] mt-1 mb-4">
-              A relaxed and stylish look for your Sunday.
-            </p>
-
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-[#A86E18] text-white flex items-center justify-center text-[10px] shrink-0 font-bold">
-                  ✓
-                </span>
-                <span className="text-xs text-[#525252] font-medium">
-                  Matches the weather
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-[#A86E18] text-white flex items-center justify-center text-[10px] shrink-0 font-bold">
-                  ✓
-                </span>
-                <span className="text-xs text-[#525252] font-medium">
-                  Uses your own clothes
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-[#A86E18] text-white flex items-center justify-center text-[10px] shrink-0 font-bold">
-                  ✓
-                </span>
-                <span className="text-xs text-[#525252] font-medium">
-                  Comfortable and versatile
-                </span>
-              </div>
+          {/* Weather Controls */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
+                Climate Context
+              </span>
+              <button
+                onClick={() => setShowAdvancedWeather(!showAdvancedWeather)}
+                className="text-xs text-[#8C6212] hover:underline flex items-center gap-0.5 font-medium"
+              >
+                <span>Custom temp</span>
+                {showAdvancedWeather ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
             </div>
+
+            <div className="flex items-center gap-2 mb-2.5 flex-wrap">
+              <span className="text-base" aria-hidden="true">{weather && !manualWeatherSelected ? weather.icon : "🌡️"}</span>
+              {temperature !== null && weatherCondition ? (
+                <>
+                  <span className="text-xs font-bold text-[#1C1917]">
+                    {Math.round(temperature)}°C
+                  </span>
+                  <span className="text-xs text-[#78716C]">
+                    {weatherCondition}{manualWeatherSelected ? " · Manual scenario" : ""}
+                  </span>
+                </>
+              ) : (
+                <span className="text-xs text-[#78716C]">
+                  {liveWeatherStatus.startsWith("loading") ? liveWeatherMessage : "Weather unavailable · choose a preset or retry"}
+                </span>
+              )}
+              {weather && manualWeatherSelected && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualWeatherSelected(false);
+                    setTemperature(weather.temperature);
+                    setWeatherCondition(weather.condition);
+                    lastAutoWeatherKey.current = `${weather.observed_at || ""}:${weather.temperature}:${weather.condition}`;
+                    if (wardrobeCount >= 2) {
+                      fetchRecommendations(occasion, wardrobeItemsCache, weather.temperature, selectedDay, weather.condition);
+                    }
+                  }}
+                  className="ml-1 text-[11px] text-[#8C6212] hover:underline font-medium"
+                >
+                  Use local weather
+                </button>
+              )}
+              {!weather && !liveWeatherStatus.startsWith("loading") && (
+                <button type="button" onClick={refreshWeather} className="ml-1 text-[11px] text-[#8C6212] hover:underline font-medium">
+                  Retry
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {WEATHER_PRESETS.map((preset) => {
+                const Icon = preset.icon;
+                const isActive = manualWeatherSelected && Math.round(temperature) === preset.temp;
+                return (
+                  <button
+                    key={preset.label}
+                    onClick={() => {
+                      setManualWeatherSelected(true);
+                      setTemperature(preset.temp);
+                      setWeatherCondition(preset.cond);
+                      if (wardrobeCount >= 2) {
+                        fetchRecommendations(occasion, wardrobeItemsCache, preset.temp, selectedDay, preset.cond);
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                      isActive
+                        ? "bg-[#FDFBF7] text-[#8C6212] border border-[#B8860B] font-semibold"
+                        : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0] hover:border-stone-300"
+                    }`}
+                  >
+                    <Icon size={12} className={isActive ? "text-[#B8860B]" : "text-[#78716C]"} />
+                    <span>{preset.label}</span>
+                    <span className="text-[10px] text-[#A8A29E]">({preset.temp}°C)</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {showAdvancedWeather && (
+              <div className="mt-3 pt-3 border-t border-[#F2EFE9] flex items-center gap-3">
+                <span className="text-xs text-[#57534E] shrink-0">Custom Temp:</span>
+                <input
+                  type="range"
+                  min="-5"
+                  max="40"
+                  value={temperature ?? (weather ? weather.temperature : 20)}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    setManualWeatherSelected(true);
+                    setTemperature(val);
+                    const customCondition = weatherCondition || "Custom";
+                    setWeatherCondition(customCondition);
+                    if (wardrobeCount >= 2) {
+                      fetchRecommendations(occasion, wardrobeItemsCache, val, selectedDay, customCondition);
+                    }
+                  }}
+                  className="w-36 accent-[#B8860B]"
+                />
+                <span className="text-xs font-bold text-[#1C1917]">{temperature === null ? "—" : `${Math.round(temperature)}°C`}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* 4. Other Options */}
-      <div className="space-y-2.5 pt-1">
-        <span className="text-xs font-bold text-[#111111] block">
-          Other Options
-        </span>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Option 2 */}
-          <div
-            onClick={() => recommendations.length > 1 && setSelectedIndex(1)}
-            className="border border-[#E5E5E5] rounded-xl p-3 bg-white flex items-center justify-between cursor-pointer hover:border-[#A86E18] transition-colors"
-          >
-            <div>
-              <span className="text-[10px] text-[#737373] font-medium block mb-1.5">
-                Option 2
-              </span>
-              <div className="flex items-center gap-2">
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1542272604-780c96856592?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-              </div>
-            </div>
-            <ChevronRight size={18} className="text-[#A8A29E]" />
+      {/* 3. Empty State (< 2 wardrobe items), Pulsing Skeletons, or Lookbook Collage Cards */}
+      {needsMoreClothes ? (
+        <div className="bg-white border border-dashed border-[#D6CFC2] rounded-2xl p-8 sm:p-12 text-center shadow-2xs max-w-2xl mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAF9F6] border border-[#EAE7E0] flex items-center justify-center text-[#B8860B] mx-auto mb-4">
+            <Shirt size={30} />
           </div>
-
-          {/* Option 3 */}
-          <div
-            onClick={() => recommendations.length > 2 && setSelectedIndex(2)}
-            className="border border-[#E5E5E5] rounded-xl p-3 bg-white flex items-center justify-between cursor-pointer hover:border-[#A86E18] transition-colors"
+          <h2 className="text-xl font-serif font-bold text-[#1C1917]">
+            Add at least 2 garments to unlock AI Lookbooks
+          </h2>
+          <p className="text-xs sm:text-sm text-[#78716C] max-w-md mx-auto mt-2 mb-6 leading-relaxed">
+            You currently have {wardrobeCount} {wardrobeCount === 1 ? "item" : "items"} in your closet. Upload a top and bottom (or outerwear/dress) so Pincher&apos;s AI Stylist can pair your real clothes into weather-ready outfits.
+          </p>
+          <Link
+            href="/dashboard/upload"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#B8860B] hover:bg-[#8C6212] text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs"
           >
-            <div>
-              <span className="text-[10px] text-[#737373] font-medium block mb-1.5">
-                Option 3
-              </span>
-              <div className="flex items-center gap-2">
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-                <div className="w-12 h-12 rounded-lg bg-[#F6F6F5] p-1 flex items-center justify-center overflow-hidden border border-[#EEEEEE]/80">
-                  <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=200" alt="" className="max-h-full max-w-full object-contain" />
-                </div>
-              </div>
-            </div>
-            <ChevronRight size={18} className="text-[#A8A29E]" />
-          </div>
+            <Upload size={15} />
+            <span>Upload Wardrobe Pieces</span>
+          </Link>
         </div>
-      </div>
+      ) : isLoading ? (
+        /* Pulsing Skeleton Loaders during Outfit Generation */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="bg-white border border-[#EAE7E0] rounded-2xl p-5 shadow-2xs animate-pulse space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="h-5 w-28 bg-stone-200/80 rounded-full" />
+                <div className="h-7 w-24 bg-stone-100 rounded-lg" />
+              </div>
+              <div className="h-6 w-3/4 bg-stone-200/80 rounded-md" />
+              <div className="grid grid-cols-2 gap-2.5">
+                {[1, 2, 3, 4].map((slot) => (
+                  <div key={slot} className="aspect-[3/4] rounded-xl bg-[#FAF9F6] border border-[#F2EFE9]" />
+                ))}
+              </div>
+              <div className="rounded-xl bg-[#FAF9F6] p-3 space-y-2 border-l-2 border-stone-200">
+                <div className="h-3 w-full bg-stone-200/70 rounded" />
+                <div className="h-3 w-4/5 bg-stone-200/60 rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : recommendations.length > 0 ? (
+        /* Visual Lookbook Collage Cards */
+        <div
+          className={`grid grid-cols-1 gap-5 ${
+            recommendations.length === 1
+              ? "max-w-2xl"
+              : recommendations.length === 2
+              ? "lg:grid-cols-2"
+              : "md:grid-cols-2 xl:grid-cols-3"
+          }`}
+        >
+          {recommendations.map((outfit, idx) => {
+            const pieces = getOutfitPieces(outfit);
+            const isSaved = savedOutfitIds.has(outfit.id);
+            const isSaving = saveLoadingId === outfit.id;
+            const isSelected = idx === selectedIndex;
+
+            return (
+              <article
+                key={outfit.id || idx}
+                onClick={() => setSelectedIndex(idx)}
+                className={`bg-white rounded-2xl border p-5 shadow-2xs transition-all flex flex-col justify-between gap-4 cursor-pointer ${
+                  isSelected
+                    ? "border-[#B8860B]/70 ring-1 ring-[#B8860B]/20 shadow-md"
+                    : "border-[#EAE7E0] hover:border-[#D4AF37]"
+                }`}
+              >
+                <div className="space-y-4">
+                  {/* Top Meta Row: AI Stylist / Smart Match Badge + Save Outfit Button */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                        outfit.ai_powered
+                          ? "bg-[#FDFBF7] text-[#8C6212] border border-[#E8DCC0]"
+                          : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0]"
+                      }`}
+                    >
+                      <Sparkles size={11} className={outfit.ai_powered ? "text-[#B8860B]" : "text-[#78716C]"} />
+                      <span>
+                        {outfit.ai_powered ? "AI Stylist · Gemini" : "Smart Match"}
+                      </span>
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSaveOutfit(outfit);
+                      }}
+                      disabled={isSaved || isSaving}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        isSaved
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-[#FAF9F6] hover:bg-[#FDFBF7] text-[#1C1917] border border-[#EAE7E0] hover:border-[#B8860B]"
+                      }`}
+                    >
+                      {isSaved ? <Check size={13} /> : <Bookmark size={13} />}
+                      <span>{isSaving ? "Saving..." : isSaved ? "Saved" : "Save Outfit"}</span>
+                    </button>
+                  </div>
+
+                  {/* Outfit Name */}
+                  <div>
+                    <h2 className="text-lg font-serif font-bold text-[#1C1917] leading-snug">
+                      {outfit.outfit_name || outfit.title}
+                    </h2>
+                    {outfit.weather_badge && (
+                      <p className="text-[11px] text-[#78716C] mt-0.5">
+                        {outfit.weather_badge}
+                        {outfit.harmony_tag ? ` · ${outfit.harmony_tag}` : ""}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Visual Collage Pairing Clothing Images */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {pieces.slice(0, 4).map(({ slot, item }) => (
+                      <div
+                        key={`${slot}-${item.id}`}
+                        className="rounded-xl bg-[#FAF9F6] border border-[#F2EFE9] p-2.5 flex flex-col"
+                      >
+                        <div className="aspect-[3/4] w-full flex items-center justify-center overflow-hidden">
+                          <img
+                            src={item.image_url}
+                            alt={item.name}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        </div>
+                        <div className="mt-2 pt-1.5 border-t border-[#EAE7E0]/70 flex items-center justify-between gap-1.5">
+                          <span className="text-[10px] font-semibold text-[#1C1917] truncate" title={item.name}>
+                            {item.name}
+                          </span>
+                          <span
+                            className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
+                            style={{ backgroundColor: item.color_hex || "#111111" }}
+                            title={item.color_name || slot}
+                          />
+                        </div>
+                        <span className="text-[9px] uppercase tracking-wider text-[#78716C] mt-0.5">
+                          {slot}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Stylist Note Callout */}
+                {(outfit.stylist_note || outfit.explanation) && (
+                  <div className="rounded-xl bg-[#FAF9F6] border border-[#EAE7E0] border-l-2 border-l-[#B8860B] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C6212] mb-1">
+                      Stylist Note
+                    </p>
+                    <p className="text-xs text-[#57534E] leading-relaxed">
+                      {outfit.stylist_note || outfit.explanation}
+                    </p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="bg-white border border-dashed border-[#EAE7E0] rounded-2xl p-8 text-center shadow-2xs">
+          <p className="text-xs sm:text-sm text-[#78716C]">
+            Choose an occasion, quick vibe, or climate preset above and click <strong>Generate Outfits</strong>.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -16,15 +16,25 @@ import {
 import Link from "next/link";
 
 const CATEGORIES = [
-  { id: "all", label: "All Items" },
+  { id: "all", label: "All" },
   { id: "tops", label: "Tops" },
   { id: "bottoms", label: "Bottoms" },
   { id: "outerwear", label: "Outerwear" },
   { id: "dresses", label: "Dresses" },
 ];
 
+function computeCategoryCounts(list) {
+  const counts = { all: list.length, tops: 0, bottoms: 0, outerwear: 0, dresses: 0 };
+  for (const item of list) {
+    const cat = (item.category || "").toLowerCase();
+    if (cat in counts) counts[cat] += 1;
+  }
+  return counts;
+}
+
 export default function WardrobePage() {
   const [items, setItems] = useState([]);
+  const [categoryCounts, setCategoryCounts] = useState({ all: 0, tops: 0, bottoms: 0, outerwear: 0, dresses: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,7 +51,11 @@ export default function WardrobePage() {
       const res = await fetch(`/api/wardrobe?${queryParams.toString()}`);
       if (res.ok) {
         const data = await res.json();
-        setItems(data.items || []);
+        const fetched = data.items || [];
+        setItems(fetched);
+        if (selectedCategory === "all" && !searchTerm.trim()) {
+          setCategoryCounts(computeCategoryCounts(fetched));
+        }
       }
     } catch (err) {
       console.error("Failed to load wardrobe:", err);
@@ -51,17 +65,35 @@ export default function WardrobePage() {
   }, [selectedCategory, searchTerm]);
 
   useEffect(() => {
+    fetch("/api/wardrobe")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.items) setCategoryCounts(computeCategoryCounts(d.items));
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     fetchItems();
   }, [fetchItems]);
 
   const handleDelete = async (id) => {
     try {
       setIsDeleting(true);
+      const deletedItem = items.find((item) => item.id === id);
       const res = await fetch(`/api/wardrobe/${id}`, {
         method: "DELETE",
       });
       if (res.ok) {
         setItems((prev) => prev.filter((item) => item.id !== id));
+        if (deletedItem) {
+          const cat = (deletedItem.category || "").toLowerCase();
+          setCategoryCounts((prev) => ({
+            ...prev,
+            all: Math.max(0, prev.all - 1),
+            ...(cat in prev ? { [cat]: Math.max(0, prev[cat] - 1) } : {}),
+          }));
+        }
         setDeleteId(null);
       }
     } catch (err) {
@@ -72,22 +104,22 @@ export default function WardrobePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] p-4 sm:p-6 lg:p-10 text-[#1C1917] relative pb-28">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] relative pb-24">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-[#1C1917]">
               Your Wardrobe
             </h1>
-            <p className="text-xs text-[#78716C] mt-0.5">
-              {items.length} {items.length === 1 ? "piece" : "pieces"} in your smart closet
+            <p className="text-xs sm:text-sm text-[#78716C] mt-1">
+              {categoryCounts.all} {categoryCounts.all === 1 ? "piece" : "pieces"} in your curated closet
             </p>
           </div>
 
           <Link
             href="/dashboard/upload"
-            className="inline-flex items-center justify-center gap-2 bg-[#B8860B] hover:bg-[#8C6212] text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-xs"
+            className="inline-flex items-center justify-center gap-2 bg-[#B8860B] hover:bg-[#8C6212] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs"
           >
             <Plus size={16} />
             Add Garment
@@ -95,7 +127,7 @@ export default function WardrobePage() {
         </div>
 
         {/* Filters & Search */}
-        <div className="space-y-3">
+        <div className="bg-white border border-[#EAE7E0] rounded-2xl p-4 shadow-2xs space-y-3">
           <div className="relative max-w-md">
             <Search
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A8A29E]"
@@ -106,25 +138,33 @@ export default function WardrobePage() {
               placeholder="Search garments by name, color, type..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-white border border-[#E7E5E4] rounded-xl py-2 pl-9 pr-4 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#B8860B] transition-all"
+              className="w-full bg-[#FAF9F6] border border-[#EAE7E0] rounded-xl py-2 pl-9 pr-4 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#B8860B]/30 focus:border-[#B8860B] transition-all"
             />
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex flex-wrap gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+          {/* Category Filter Pills with Item Counts */}
+          <div className="flex flex-wrap gap-2 overflow-x-auto pb-0.5 custom-scrollbar">
             {CATEGORIES.map((cat) => {
               const active = selectedCategory === cat.id;
+              const count = categoryCounts[cat.id] ?? 0;
               return (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     active
-                      ? "bg-[#B8860B] text-white shadow-xs"
-                      : "bg-white text-[#57534E] border border-[#E7E5E4] hover:border-[#B8860B] hover:text-[#1C1917]"
+                      ? "bg-[#1C1917] text-white shadow-xs"
+                      : "bg-[#FAF9F6] text-[#57534E] border border-[#EAE7E0] hover:border-[#B8860B] hover:text-[#1C1917]"
                   }`}
                 >
-                  {cat.label}
+                  <span>{cat.label}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                      active ? "bg-white/20 text-white" : "bg-white text-[#78716C] border border-[#EAE7E0]"
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -133,15 +173,15 @@ export default function WardrobePage() {
 
         {/* Loading Skeleton */}
         {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <div
                 key={n}
-                className="bg-white rounded-xl p-2.5 border border-[#E7E5E4] animate-pulse space-y-2"
+                className="bg-white rounded-2xl p-3 border border-[#EAE7E0] animate-pulse space-y-2.5"
               >
-                <div className="w-full aspect-[4/5] bg-[#E7E5E4]/50 rounded-lg" />
-                <div className="h-3.5 bg-[#E7E5E4]/60 rounded w-3/4" />
-                <div className="h-2.5 bg-[#E7E5E4]/40 rounded w-1/2" />
+                <div className="w-full aspect-[3/4] bg-[#FAF9F6] rounded-xl" />
+                <div className="h-3.5 bg-stone-200/70 rounded w-3/4" />
+                <div className="h-2.5 bg-stone-100 rounded w-1/2" />
               </div>
             ))}
           </div>
@@ -150,7 +190,7 @@ export default function WardrobePage() {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white/80 backdrop-blur-xl rounded-2xl p-8 md:p-12 text-center border border-[#E7E5E4] shadow-xs flex flex-col items-center max-w-lg mx-auto my-8"
+            className="bg-white rounded-2xl p-8 md:p-12 text-center border border-[#EAE7E0] shadow-2xs flex flex-col items-center max-w-lg mx-auto my-8"
           >
             <div className="w-16 h-16 bg-[#B8860B]/10 rounded-full flex items-center justify-center text-[#B8860B] mb-4">
               <Shirt size={32} />
@@ -158,7 +198,7 @@ export default function WardrobePage() {
             <h2 className="text-xl font-bold mb-1.5">No clothing items found</h2>
             <p className="text-[#57534E] mb-6 max-w-sm text-xs sm:text-sm">
               {searchTerm || selectedCategory !== "all"
-                ? "No pieces match your search or category filter. Try selecting 'All Items'."
+                ? "No pieces match your search or category filter. Try selecting 'All'."
                 : "Your digital wardrobe is empty. Add your shirts, trousers, jackets, and dresses to start getting outfit recommendations!"}
             </p>
 
@@ -174,7 +214,7 @@ export default function WardrobePage() {
           /* Live Wardrobe Items Grid */
           <motion.div
             layout
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
           >
             <AnimatePresence>
               {items.map((item) => (
@@ -184,18 +224,18 @@ export default function WardrobePage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white rounded-xl overflow-hidden border border-[#E7E5E4] shadow-2xs hover:shadow-md transition-all group flex flex-col"
+                  className="bg-white rounded-2xl overflow-hidden border border-[#EAE7E0] shadow-2xs hover:shadow-md hover:border-[#D4AF37]/60 transition-all group flex flex-col"
                 >
-                  {/* Image Container */}
-                  <div className="relative aspect-[4/5] w-full bg-[#FAF8F5] overflow-hidden">
+                  {/* Consistent 3:4 Image Frame */}
+                  <div className="relative aspect-[3/4] w-full bg-[#FAF9F6] p-3 flex items-center justify-center overflow-hidden border-b border-[#F2EFE9]">
                     <img
                       src={item.image_url}
                       alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                     />
 
-                    {/* Category Chip */}
-                    <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 backdrop-blur-md rounded-md text-[10px] font-bold text-[#1C1917] shadow-2xs uppercase tracking-wider">
+                    {/* Clean Category Tag */}
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-white/95 backdrop-blur-xs border border-[#EAE7E0] rounded-full text-[10px] font-semibold text-[#1C1917] shadow-2xs capitalize tracking-wide">
                       {item.category}
                     </span>
 
@@ -203,37 +243,37 @@ export default function WardrobePage() {
                     <button
                       onClick={() => setDeleteId(item.id)}
                       title="Delete item"
-                      className="absolute top-2 right-2 p-1.5 bg-white/90 hover:bg-red-50 text-gray-400 hover:text-red-600 rounded-md transition-colors shadow-2xs opacity-0 group-hover:opacity-100"
+                      className="absolute top-2.5 right-2.5 p-1.5 bg-white/95 hover:bg-red-50 border border-[#EAE7E0] text-[#A8A29E] hover:text-red-600 rounded-full transition-colors shadow-2xs opacity-0 group-hover:opacity-100"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
 
                   {/* Item Details */}
-                  <div className="p-2.5 flex-1 flex flex-col justify-between">
+                  <div className="p-3 flex-1 flex flex-col justify-between">
                     <div>
                       <h3 className="font-semibold text-xs text-[#1C1917] truncate" title={item.name}>
                         {item.name}
                       </h3>
                       {item.subcategory && (
-                        <p className="text-[11px] text-[#A8A29E] capitalize truncate">
+                        <p className="text-[11px] text-[#A8A29E] capitalize truncate mt-0.5">
                           {item.subcategory}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 mt-2 border-t border-[#E7E5E4]/60 text-[11px]">
-                      {/* Color Tag */}
+                    <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[#F2EFE9] text-[11px]">
+                      {/* Dominant Color Swatch Dot */}
                       <span className="inline-flex items-center gap-1.5 text-[#57534E] font-medium truncate">
                         <span
-                          className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                          style={{ backgroundColor: item.color_hex }}
+                          className="w-3 h-3 rounded-full border border-black/15 shrink-0 shadow-2xs"
+                          style={{ backgroundColor: item.color_hex || "#111111" }}
                         />
                         <span className="truncate">{item.color_name || "Color"}</span>
                       </span>
 
                       {/* Season Badge */}
-                      <span className="text-[#8C6212] font-semibold capitalize bg-[#B8860B]/10 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                      <span className="text-[#8C6212] font-semibold capitalize bg-[#FAF9F6] border border-[#E8DCC0] px-2 py-0.5 rounded-full text-[10px] shrink-0">
                         {item.season || "All"}
                       </span>
                     </div>

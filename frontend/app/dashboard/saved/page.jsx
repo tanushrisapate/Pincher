@@ -171,20 +171,20 @@ export default function SavedPage() {
                 </div>
 
                 {/* Items Grid */}
-                <div className="grid grid-cols-3 gap-2 my-3 bg-stone-50 p-2.5 rounded-2xl border border-stone-200/80">
+                <div className="grid grid-cols-3 gap-2 my-3 bg-[#FAF9F6] p-2.5 rounded-2xl border border-[#EAE7E0]">
                   {outfit.top && (
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
-                      <img src={outfit.top.image_url} alt={outfit.top.name} className="w-full h-full object-cover" />
+                    <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-white border border-[#EAE7E0] p-1.5 flex items-center justify-center">
+                      <img src={outfit.top.image_url} alt={outfit.top.name} className="max-h-full max-w-full object-contain" />
                     </div>
                   )}
                   {outfit.bottom && (
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
-                      <img src={outfit.bottom.image_url} alt={outfit.bottom.name} className="w-full h-full object-cover" />
+                    <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-white border border-[#EAE7E0] p-1.5 flex items-center justify-center">
+                      <img src={outfit.bottom.image_url} alt={outfit.bottom.name} className="max-h-full max-w-full object-contain" />
                     </div>
                   )}
                   {outfit.outerwear && (
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
-                      <img src={outfit.outerwear.image_url} alt={outfit.outerwear.name} className="w-full h-full object-cover" />
+                    <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-white border border-[#EAE7E0] p-1.5 flex items-center justify-center">
+                      <img src={outfit.outerwear.image_url} alt={outfit.outerwear.name} className="max-h-full max-w-full object-contain" />
                     </div>
                   )}
                 </div>

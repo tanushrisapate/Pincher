@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { WeatherProvider } from "@/app/context/WeatherContext";
+import { WeatherProvider, useWeather } from "@/app/context/WeatherContext";
 import {
   LayoutDashboard,
   Shirt,
@@ -15,18 +15,52 @@ import {
   Star,
   X,
   Plus,
-  ChevronDown
+  ChevronDown,
+  CloudSun
 } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: Shirt },
   { href: "/dashboard/recommendations", label: "AI Stylist", icon: Sparkles, isStylist: true },
+  { href: "/dashboard/saved", label: "Saved Outfits", icon: Heart, isLookbooks: true },
   { href: "/dashboard/upload", label: "Digitize", icon: Upload },
-  { href: "/dashboard/saved", label: "Lookbooks", icon: Heart, isLookbooks: true },
 ];
 
+function HeaderWeatherPill() {
+  const { weather, status } = useWeather();
+
+  if (weather) {
+    return (
+      <Link
+        href="/dashboard/recommendations"
+        className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E7E5E4] text-xs font-medium text-[#1C1917] hover:border-[#D4AF37] transition-colors"
+        title={weather.locality || weather.city || "Live local weather"}
+      >
+        <span aria-hidden="true" className="text-sm leading-none">{weather.icon || "🌤️"}</span>
+        <span className="font-semibold">{Math.round(weather.temperature)}°C</span>
+        <span className="text-[#78716C] max-w-[110px] truncate">· {weather.condition}</span>
+      </Link>
+    );
+  }
+
+  return (
+    <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E7E5E4] text-[11px] font-medium text-[#78716C]">
+      <CloudSun size={13} className="text-[#B8860B]" />
+      <span>{status.startsWith("loading") ? "Locating…" : "Weather ready"}</span>
+    </span>
+  );
+}
+
 export default function DashboardLayout({ children }) {
+  return (
+    <WeatherProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </WeatherProvider>
+  );
+}
+
+function DashboardShell({ children }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -44,9 +78,9 @@ export default function DashboardLayout({ children }) {
     .toUpperCase() || "T";
 
   return (
-    <div className="min-h-screen bg-[#F9F9F8] text-[#111111] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] font-sans flex flex-col">
       {/* ================= UPPER SIDE / TOP NAVIGATION ================= */}
-      <header className="sticky top-0 z-50 bg-white border-b border-[#EEEEEE]">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#EAE7E0]">
         {/* Main Upper Bar */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16 gap-4">
@@ -104,8 +138,10 @@ export default function DashboardLayout({ children }) {
               })}
             </nav>
 
-            {/* 3. Upper Right Actions */}
+            {/* 3. Upper Right Actions + Live Weather Pill */}
             <div className="flex items-center gap-3 shrink-0">
+              <HeaderWeatherPill />
+
               <Link
                 href="/dashboard/upload"
                 className="bg-[#A86E18] hover:bg-[#925f14] text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors shadow-2xs"
@@ -132,20 +168,18 @@ export default function DashboardLayout({ children }) {
       </header>
 
       {/* ================= MAIN CONTENT AREA ================= */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 pb-20 lg:pb-12">
-        <WeatherProvider>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </WeatherProvider>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-20 lg:pb-12">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* ================= MOBILE MENU OVERLAY ================= */}

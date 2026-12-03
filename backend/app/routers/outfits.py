@@ -1,3 +1,4 @@
+import logging
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, HTTPException, status, Depends
 from app.core.database import get_db_cursor
@@ -9,8 +10,15 @@ from app.schemas.outfits import (
     OutfitSaveRequest,
     OutfitCollectionResponse
 )
+from app.services.ai_stylist import (
+    AIStylistError,
+    AIStylistUnavailableError,
+    generate_ai_outfit_recommendations,
+)
 from app.services.recommender import generate_outfit_recommendations
+from app.services.weather_service import WeatherServiceError, fetch_weather_by_coords
 
+logger = logging.getLogger("pincher-api.outfits-router")
 router = APIRouter(prefix="/api/outfits", tags=["Outfits & Recommendations"])
 
 @router.post("/recommend", response_model=OutfitRecommendationResponse)
@@ -22,7 +30,31 @@ async def recommend_outfits(
     persona = request.persona or current_user.get("persona", "classic")
     request.persona = persona
 
-    # 1. Fetch user's wardrobe items
+    # 1. Resolve live weather context (use provided values or fetch from Open-Meteo if coords supplied)
+    weather_data: Dict[str, Any] = {}
+    temp = request.temperature
+    cond = request.weather_condition
+
+    if (temp is None or not cond) and request.latitude is not None and request.longitude is not None:
+        try:
+            live_weather = await fetch_weather_by_coords(request.latitude, request.longitude)
+            weather_data = live_weather.model_dump()
+            if temp is None:
+                temp = live_weather.temperature
+            if not cond:
+                cond = live_weather.condition
+        except WeatherServiceError as exc:
+            logger.warning("Open-Meteo weather lookup failed during recommendation (%s); using safe defaults.", exc)
+
+    if temp is None:
+        temp = 22.0
+    if not cond:
+        cond = "Clear"
+
+    weather_data.setdefault("temperature", temp)
+    weather_data.setdefault("condition", cond)
+
+    # 2. Fetch user's wardrobe items
     with get_db_cursor() as cur:
         cur.execute("SELECT * FROM wardrobe_items WHERE user_id = %s", (user_id,))
         items = cur.fetchall()
@@ -31,23 +63,58 @@ async def recommend_outfits(
         return OutfitRecommendationResponse(
             success=True,
             weather_context={
-                "temperature": request.temperature,
-                "condition": request.weather_condition,
+                "temperature": temp,
+                "condition": cond,
                 "message": "No wardrobe items found. Please upload items first to get personalized outfit recommendations."
             },
+            engine="rule-based",
             recommendations=[]
         )
 
-    # 2. Run recommendation engine
-    temp = request.temperature
-    cond = request.weather_condition
-    
-    recommendations = generate_outfit_recommendations(
-        wardrobe_items=items,
-        request=request,
-        weather_temp=temp,
-        weather_condition=cond
-    )
+    # 3. Try Gemini AI Stylist first; automatically fall back to rule-based recommender
+    occasion_parts = []
+    if request.occasion and request.occasion.lower() not in ("daily", "all", "any"):
+        occasion_parts.append(request.occasion.strip())
+    if request.prompt and request.prompt.strip():
+        occasion_parts.append(request.prompt.strip())
+    occasion_prompt = " — ".join(occasion_parts) if occasion_parts else "casual everyday"
+
+    engine_used = "rule-based"
+    recommendations = []
+
+    try:
+        recommendations = await generate_ai_outfit_recommendations(
+            wardrobe_items=items,
+            weather_data=weather_data,
+            occasion_prompt=occasion_prompt,
+            day_of_week=request.day_of_week,
+            persona=persona,
+            preferred_color=request.preferred_color,
+            avoid_color=request.avoid_color,
+            max_outfits=min(3, request.max_packets or 3),
+        )
+        if recommendations:
+            engine_used = recommendations[0].source
+    except AIStylistUnavailableError as exc:
+        logger.info("Gemini AI Stylist skipped (%s); using rule-based recommender.", exc)
+    except AIStylistError as exc:
+        logger.warning("Gemini AI Stylist failed (%s); falling back to rule-based recommender.", exc)
+    except Exception as exc:
+        logger.exception("Unexpected error in Gemini AI Stylist (%s); falling back to rule-based recommender.", exc)
+
+    if not recommendations:
+        recommendations = generate_outfit_recommendations(
+            wardrobe_items=items,
+            request=request,
+            weather_temp=temp,
+            weather_condition=cond
+        )
+        for rec in recommendations:
+            rec.outfit_name = rec.outfit_name or rec.title
+            rec.stylist_note = rec.stylist_note or rec.explanation
+            rec.ai_powered = False
+            rec.source = "rule-based"
+        engine_used = "rule-based"
 
     return OutfitRecommendationResponse(
         success=True,
@@ -55,9 +122,11 @@ async def recommend_outfits(
             "temperature": temp,
             "condition": cond,
             "occasion": request.occasion,
+            "prompt": occasion_prompt,
             "persona": persona
         },
         total_packets=len(recommendations),
+        engine=engine_used,
         recommendations=recommendations
     )
 

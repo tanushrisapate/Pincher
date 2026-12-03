@@ -61,7 +61,7 @@ export default function Home() {
                 for your weather, your plans, and your unique style.
               </p>
               <div className={styles.actions}>
-                <Link href="/dashboard" className={styles.primaryAction}>
+                <Link href="/login" className={styles.primaryAction}>
                   Get Started <ArrowRight aria-hidden="true" />
                 </Link>
                 <Link href="/dashboard" className={styles.secondaryAction}>Login</Link>
